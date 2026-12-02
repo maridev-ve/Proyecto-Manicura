@@ -1,4 +1,4 @@
-# 💅 esmalta
+# 💅 Nails by LiLi
 
 **Encuentra tu diseño. Reserva con quien lo hace.**
 
