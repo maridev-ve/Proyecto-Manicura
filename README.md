@@ -1,8 +1,8 @@
-# 💅 Nails by LiLi
+# 💅 Sunglow
 
 **Encuentra tu diseño. Reserva con quien lo hace.**
 
-esmalta es una aplicación web *mobile-first* para reservar citas de manicura. Las clientas buscan inspiración en una galería de diseños reales y reservan directamente con una manicurista que sabe hacerlo. Las manicuristas tienen su propia zona privada para gestionar su agenda, sus servicios, su horario y su escaparate de trabajos.
+Sunglow es una aplicación web *mobile-first* para reservar citas de manicura. Las clientas buscan inspiración en una galería de diseños reales y reservan directamente con una manicurista que sabe hacerlo. Las manicuristas tienen su propia zona privada para gestionar su agenda, sus servicios, su horario y su escaparate de trabajos.
 
 > Proyecto individual FullStack de fin de curso · React + Express + PostgreSQL
 
@@ -33,7 +33,7 @@ esmalta es una aplicación web *mobile-first* para reservar citas de manicura. L
 
 La idea nace de una necesidad real: mi madre es manicurista y gestiona sus citas a mano.
 
-Ya existen muchas apps de reservas, así que esmalta se diferencia por cómo llega la clienta a la cita: **a través de la inspiración**. Muchas clientas llegan al salón con una foto de Instagram o Pinterest y preguntan "¿me puedes hacer esto?". esmalta convierte ese momento en una reserva:
+Ya existen muchas apps de reservas, así que Sunglow se diferencia por cómo llega la clienta a la cita: **a través de la inspiración**. Muchas clientas llegan al salón con una foto de Instagram o Pinterest y preguntan "¿me puedes hacer esto?". Sunglow convierte ese momento en una reserva:
 
 1. La clienta navega por una **galería de diseños** hechos por manicuristas reales.
 2. Elige el que le gusta y ve **qué manicuristas pueden hacérselo**, con su precio y su ubicación.
@@ -97,11 +97,14 @@ Cada zona está **protegida por rol**: una clienta no puede entrar en la zona de
 - Validaciones con expresiones regulares (Regex)
 
 **Base de datos**
-- PostgreSQL
+- PostgreSQL alojado en Supabase
+- ORM Sequelize (modelos, relaciones y datos de ejemplo)
+- Row Level Security activado: la API automática de Supabase queda cerrada y solo se accede a los datos a través de la API de Express
 
 **Despliegue**
 - Front: [Vercel / Netlify]
-- Back y base de datos: Render
+- Back: Render
+- Base de datos: Supabase
 
 ---
 
@@ -206,7 +209,7 @@ Todas las rutas empiezan por `/api`. Las marcadas con 🔒 necesitan token JWT, 
 ## 📁 Estructura del proyecto
 
 ```
-esmalta/
+Proyecto-Manicura/
 ├── client/          → Frontend en React
 │   └── src/
 │       ├── components/   Piezas reutilizables (tarjetas, botones, barra de navegación…)
@@ -216,11 +219,14 @@ esmalta/
 │       └── services/     Llamadas a la API
 │
 ├── server/          → Backend en Express
-│   ├── routes/          Rutas de la API
-│   ├── controllers/     Lógica de cada ruta
-│   ├── middlewares/     Comprobación del token y del rol
-│   ├── utils/           Validaciones (Regex) y reglas de negocio
-│   └── db/              Conexión, creación de tablas y datos de ejemplo
+│   └── src/
+│       ├── config/       Conexión a la base de datos (Sequelize)
+│       ├── models/       Las 8 tablas y sus relaciones
+│       ├── seeders/      Creación de tablas y datos de ejemplo
+│       ├── routes/       Rutas de la API
+│       ├── controllers/  Lógica de cada ruta
+│       ├── middlewares/  Comprobación del token y del rol
+│       └── utils/        Validaciones (Regex) y reglas de negocio
 │
 └── docs/            → Diagrama E/R y capturas
 ```
@@ -229,17 +235,15 @@ esmalta/
 
 ## 🚀 Cómo ejecutarlo en local
 
-**Necesitas:** Node.js y PostgreSQL instalados.
+**Necesitas:** Node.js y una base de datos PostgreSQL (un proyecto gratuito de [Supabase](https://supabase.com) o PostgreSQL instalado en local).
 
 1. **Clona el repositorio**
    ```
-   git clone [URL DEL REPO]
-   cd esmalta
+   git clone https://github.com/maridev-ve/Proyecto-Manicura.git
+   cd Proyecto-Manicura
    ```
 
-2. **Prepara la base de datos:** crea una base de datos en PostgreSQL y ejecuta los scripts de `server/db/` para crear las tablas y cargar los datos de ejemplo.
-
-3. **Configura las variables de entorno:** crea un archivo `.env` dentro de `server/` siguiendo `.env.example`:
+2. **Configura las variables de entorno:** crea un archivo `.env` dentro de `server/` siguiendo `.env.example`:
 
    | Variable | Para qué sirve |
    |---|---|
@@ -249,10 +253,19 @@ esmalta/
 
    Y otro `.env` en `client/` con `VITE_API_URL`, la dirección de la API.
 
-4. **Arranca el backend**
+   > Con Supabase, copia la cadena de **Connect → Direct → Session pooler** (puerto 5432). La conexión directa solo funciona por IPv6.
+
+3. **Crea las tablas y carga los datos de ejemplo**
    ```
    cd server
    npm install
+   npm run db:seed
+   ```
+   ⚠️ `db:seed` borra y vuelve a crear todas las tablas. Úsalo solo en desarrollo.
+
+4. **Arranca el backend**
+   ```
+   cd server
    npm run dev
    ```
 
@@ -267,8 +280,10 @@ esmalta/
 
 | Rol | Email | Contraseña |
 |---|---|---|
-| Clienta | [EMAIL] | [CONTRASEÑA] |
-| Manicurista | [EMAIL] | [CONTRASEÑA] |
+| Clienta | sofia@sunglow.dev | Sunglow123 |
+| Manicurista | lucia@sunglow.dev | Sunglow123 |
+
+Hay más cuentas en `server/src/seeders/seed.js`. Todas tienen la misma contraseña.
 
 ---
 
