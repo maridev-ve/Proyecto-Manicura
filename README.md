@@ -1,0 +1,303 @@
+# 💅 esmalta
+
+**Encuentra tu diseño. Reserva con quien lo hace.**
+
+esmalta es una aplicación web *mobile-first* para reservar citas de manicura. Las clientas buscan inspiración en una galería de diseños reales y reservan directamente con una manicurista que sabe hacerlo. Las manicuristas tienen su propia zona privada para gestionar su agenda, sus servicios, su horario y su escaparate de trabajos.
+
+> Proyecto individual FullStack de fin de curso · React + Express + PostgreSQL
+
+🔗 **App desplegada:** [ENLACE AL FRONT]
+🔗 **API desplegada:** [ENLACE AL BACK]
+🗂️ **Tablero Trello:** https://trello.com/b/ukKAsidG/proyecto-personal-manicura
+
+---
+
+## 📖 Índice
+
+1. [La idea](#-la-idea)
+2. [Funcionalidades](#-funcionalidades)
+3. [Capturas](#-capturas)
+4. [Tecnologías](#️-tecnologías)
+5. [Modelo de datos](#️-modelo-de-datos)
+6. [Reglas de negocio](#-reglas-de-negocio)
+7. [API](#-api)
+8. [Estructura del proyecto](#-estructura-del-proyecto)
+9. [Cómo ejecutarlo en local](#-cómo-ejecutarlo-en-local)
+10. [Metodología de trabajo](#-metodología-de-trabajo)
+11. [Mejoras futuras](#-mejoras-futuras)
+12. [Autora](#-autora)
+
+---
+
+## 💡 La idea
+
+La idea nace de una necesidad real: mi madre es manicurista y gestiona sus citas a mano.
+
+Ya existen muchas apps de reservas, así que esmalta se diferencia por cómo llega la clienta a la cita: **a través de la inspiración**. Muchas clientas llegan al salón con una foto de Instagram o Pinterest y preguntan "¿me puedes hacer esto?". esmalta convierte ese momento en una reserva:
+
+1. La clienta navega por una **galería de diseños** hechos por manicuristas reales.
+2. Elige el que le gusta y ve **qué manicuristas pueden hacérselo**, con su precio y su ubicación.
+3. **Reserva** el día y la hora que le vienen bien, en el local o a domicilio.
+
+Para la manicurista, la galería es su **escaparate**: cuantos más trabajos sube, más clientas la encuentran.
+
+---
+
+## ✨ Funcionalidades
+
+### 👩 Zona clienta
+
+| Funcionalidad | Descripción |
+|---|---|
+| Registro e inicio de sesión | Con validación de email, teléfono y contraseña |
+| Galería de diseños | Filtros por tipo, estilo y color, ordenación y paginación |
+| Detalle del diseño | Quién lo hizo y qué otras manicuristas pueden hacerlo |
+| Perfil de la manicurista | Servicios, precios, modalidad (local o domicilio), redes sociales y sus diseños |
+| Reservar cita | Servicio, día, hora libre, local o domicilio y foto de referencia opcional |
+| Mis citas | Próximas e historial, con opción de cancelar |
+| Favoritos | Guardar los diseños que más le gustan |
+
+### 💼 Zona manicurista
+
+| Funcionalidad | Descripción |
+|---|---|
+| Agenda | Citas del día; confirmar, cancelar, marcar como completada o como no asistida |
+| Mis servicios | Crear, ver, editar y borrar servicios (CRUD) con precio y duración |
+| Mi horario | Días y franjas en las que acepta citas |
+| Mis diseños | Subir trabajos a la galería, editarlos y borrarlos (CRUD) |
+| Mi perfil | Datos, dirección, modalidad, suplemento a domicilio y redes sociales |
+
+Cada zona está **protegida por rol**: una clienta no puede entrar en la zona de la manicurista, ni al revés.
+
+---
+
+## 📸 Capturas
+
+| Galería | Detalle | Reservar |
+|---|---|---|
+| ![Galería](./docs/Capturas/Galería.png) | ![Detalle](./docs/Capturas/Detalles.png) | ![Reservar](./docs/Capturas/Reservar.png) |
+
+| Mis citas | Agenda | Mis servicios |
+|---|---|---|
+| ![Mis citas](./docs/Capturas/Citas.png) | ![Agenda](./docs/Capturas/Agenda.png) | ![Servicios](./docs/Capturas/Servicios.png) |
+
+---
+
+## 🛠️ Tecnologías
+
+**Frontend**
+- React (hooks: `useState`, `useEffect`, `useContext`, `useParams`)
+- React Router con rutas protegidas
+- [LIBRERÍA DE ESTILOS: Tailwind / MUI / Bootstrap]
+- Diseño *mobile-first* con media queries y HTML5 semántico
+
+**Backend**
+- Node.js + Express (API REST)
+- Autenticación con JWT y contraseñas cifradas
+- Validaciones con expresiones regulares (Regex)
+
+**Base de datos**
+- PostgreSQL
+
+**Despliegue**
+- Front: [Vercel / Netlify]
+- Back y base de datos: Render
+
+---
+
+## 🗄️ Modelo de datos
+
+![Diagrama entidad-relación](./docs/diagrama-er.png)
+
+📄 Documento completo del modelo, con las decisiones de diseño y el alcance: [Modelo E/R](./docs/Modelo-E_R-manicura.md)
+
+La base de datos tiene **8 tablas**, y la **Cita** es el centro: une a la clienta, la manicurista, el servicio y el diseño que la inspiró.
+
+| Tabla | Qué guarda |
+|---|---|
+| **Usuario** | Todas las personas registradas, con su rol (clienta o manicurista) |
+| **PerfilManicurista** | Datos profesionales: bio, dirección, ciudad, modalidad, suplemento a domicilio y redes sociales |
+| **HorarioDisponible** | Franjas de trabajo de cada manicurista por día de la semana |
+| **TipoServicio** | Catálogo común: gel, semipermanente, acrílico, nail art… |
+| **Servicio** | Lo que ofrece cada manicurista, con su precio y duración |
+| **Diseño** | Fotos de la galería, con su autora, tipo, estilo y color |
+| **Favorito** | Diseños guardados por cada clienta |
+| **Cita** | Las reservas: quién, con quién, qué servicio, qué diseño, cuándo, dónde y en qué estado |
+
+### Relaciones
+
+| Relación | Tipo |
+|---|---|
+| Usuario – PerfilManicurista | 1 : 0..1 |
+| PerfilManicurista – HorarioDisponible | 1 : N |
+| PerfilManicurista – Servicio | 1 : N |
+| PerfilManicurista – Diseño (autora) | 1 : N |
+| TipoServicio – Servicio | 1 : N |
+| TipoServicio – Diseño | 1 : N |
+| Usuario – Diseño (a través de Favorito) | N : M |
+| Usuario – Cita | 1 : N |
+| PerfilManicurista – Cita | 1 : N |
+| Servicio – Cita | 1 : N |
+| Diseño – Cita | 0..1 : N |
+
+### Decisiones de diseño
+
+- **La cita tiene su propio `id`, no la hora como clave.** La hora se repite cada día y entre manicuristas. La regla de "una cita a la vez" se valida aparte.
+- **El diseño va separado de quién lo hace.** Una clienta puede querer el diseño de una manicurista y hacérselo con otra.
+- **`TipoServicio` conecta diseños y servicios.** Así se sabe qué manicuristas pueden hacer cada diseño.
+
+---
+
+## 📏 Reglas de negocio
+
+- 🕐 **Sin solapamientos:** una manicurista no puede tener dos citas a la vez. Se tiene en cuenta la duración del servicio y su horario.
+- 📋 **Estados de la cita:** `pendiente` → `confirmada` → `completada` o `no_asistio`. También puede quedar `cancelada`.
+- ❌ **Cancelación:** la clienta puede cancelar desde la app **hasta 24 horas antes**. Después tiene que contactar con la manicurista, que sí puede cancelar siempre.
+- 🏠 **Domicilio:** si la cita es a domicilio, la dirección es obligatoria y se suma el suplemento de la manicurista.
+
+---
+
+## 🔌 API
+
+Todas las rutas empiezan por `/api`. Las marcadas con 🔒 necesitan token JWT, y las de 💼, además, rol de manicurista.
+
+### Autenticación
+| Método | Ruta | Descripción |
+|---|---|---|
+| POST | `/auth/register` | Registrar usuario |
+| POST | `/auth/login` | Iniciar sesión y obtener token |
+
+### Galería y manicuristas
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | `/disenos` | Listar diseños con filtros y paginación |
+| GET | `/disenos/:id` | Ver un diseño |
+| GET | `/manicuristas` | Listar manicuristas (filtrable por tipo de servicio) |
+| GET | `/manicuristas/:id` | Perfil público con servicios y diseños |
+| GET | `/manicuristas/:id/huecos` | Horas libres para un día |
+| GET | `/tipos-servicio` | Catálogo de tipos para los filtros |
+
+### Citas
+| Método | Ruta | Descripción |
+|---|---|---|
+| POST | `/citas` 🔒 | Reservar una cita |
+| GET | `/citas/mias` 🔒 | Citas de la clienta |
+| PUT | `/citas/:id/cancelar` 🔒 | Cancelar (regla de 24 h) |
+| GET | `/citas/agenda` 🔒💼 | Agenda de la manicurista |
+| PUT | `/citas/:id/estado` 🔒💼 | Confirmar, completar o marcar como no asistida |
+
+### Gestión de la manicurista
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET · POST · PUT · DELETE | `/servicios` 🔒💼 | CRUD de servicios |
+| GET · POST · PUT · DELETE | `/disenos` 🔒💼 | CRUD de diseños propios |
+| GET · PUT | `/horario` 🔒💼 | Ver y actualizar el horario |
+| PUT | `/perfil` 🔒💼 | Editar el perfil |
+
+### Favoritos
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | `/favoritos` 🔒 | Ver favoritos |
+| POST | `/favoritos/:disenoId` 🔒 | Añadir a favoritos |
+| DELETE | `/favoritos/:disenoId` 🔒 | Quitar de favoritos |
+
+---
+
+## 📁 Estructura del proyecto
+
+```
+esmalta/
+├── client/          → Frontend en React
+│   └── src/
+│       ├── components/   Piezas reutilizables (tarjetas, botones, barra de navegación…)
+│       ├── pages/        Una carpeta por pantalla
+│       ├── context/      Sesión del usuario (useContext)
+│       ├── hooks/        Custom hooks
+│       └── services/     Llamadas a la API
+│
+├── server/          → Backend en Express
+│   ├── routes/          Rutas de la API
+│   ├── controllers/     Lógica de cada ruta
+│   ├── middlewares/     Comprobación del token y del rol
+│   ├── utils/           Validaciones (Regex) y reglas de negocio
+│   └── db/              Conexión, creación de tablas y datos de ejemplo
+│
+└── docs/            → Diagrama E/R y capturas
+```
+
+---
+
+## 🚀 Cómo ejecutarlo en local
+
+**Necesitas:** Node.js y PostgreSQL instalados.
+
+1. **Clona el repositorio**
+   ```
+   git clone [URL DEL REPO]
+   cd esmalta
+   ```
+
+2. **Prepara la base de datos:** crea una base de datos en PostgreSQL y ejecuta los scripts de `server/db/` para crear las tablas y cargar los datos de ejemplo.
+
+3. **Configura las variables de entorno:** crea un archivo `.env` dentro de `server/` siguiendo `.env.example`:
+
+   | Variable | Para qué sirve |
+   |---|---|
+   | `DATABASE_URL` | Dirección de conexión a PostgreSQL |
+   | `JWT_SECRET` | Clave para firmar los tokens |
+   | `PORT` | Puerto del servidor (por ejemplo, 3000) |
+
+   Y otro `.env` en `client/` con `VITE_API_URL`, la dirección de la API.
+
+4. **Arranca el backend**
+   ```
+   cd server
+   npm install
+   npm run dev
+   ```
+
+5. **Arranca el frontend** (en otra terminal)
+   ```
+   cd client
+   npm install
+   npm run dev
+   ```
+
+### 👤 Usuarios de prueba
+
+| Rol | Email | Contraseña |
+|---|---|---|
+| Clienta | [EMAIL] | [CONTRASEÑA] |
+| Manicurista | [EMAIL] | [CONTRASEÑA] |
+
+---
+
+## 🧭 Metodología de trabajo
+
+- **Scrum con Trello:** Product Backlog, Sprint Backlog, En progreso, Testing, Hecho y Mejoras futuras. Prioridades con etiquetas MoSCoW (Must, Should, Could).
+- **Git con ramas:**
+  - `main` → versión estable y entregada
+  - `develop` → rama de trabajo
+  - `feature/nombre` → una rama por funcionalidad, que se mergea a `develop`
+
+---
+
+## 🔮 Mejoras futuras
+
+- 💳 **Señal del 30 % al reservar** con pasarela de pago (Stripe), para garantizar a la manicurista un porcentaje si la clienta no acude
+- 📝 **Reclamaciones** con reembolso, revisadas por un administrador
+- ⭐ **Reseñas** con foto del resultado
+- 🔔 **Aviso de retoque** a las 3 semanas de la cita
+- 🌐 Tabla de **redes sociales** para admitir cualquier red
+- 🗺️ **Mapa** de manicuristas cercanas
+- 📧 **Emails** de confirmación y recordatorio
+- 📄 **Documentación de la API** con Swagger
+
+---
+
+## 👩‍💻 Autora
+
+**[TU NOMBRE]**
+[LinkedIn] · [GitHub]
+
+Hecho con 💅 para mi madre y para todas las manicuristas que quieren que su trabajo se vea.
