@@ -1,1 +1,7 @@
 @import "tailwindcss";
+
+/* Colores propios de Sunglow: Tailwind genera clases como border-granate o bg-rosa */
+@theme {
+  --color-granate: #a3164f;
+  --color-rosa: #f6d6dc;
+}
