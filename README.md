@@ -75,7 +75,7 @@ Cada zona está **protegida por rol**: una clienta no puede entrar en la zona de
 
 | Galería | Detalle | Reservar |
 |---|---|---|
-| ![Galería](./docs/capturas/Galería.png) | ![Detalle](./docs/capturas/Detalles.png) | ![Reservar](./docs/capturas/Reservar.png) |
+| ![Inicio](./docs/capturas/Inicio.png) | ![Detalle](./docs/capturas/Detalles.png) | ![Reservar](./docs/capturas/Reservar.png) |
 
 | Mis citas | Agenda | Mis servicios |
 |---|---|---|
