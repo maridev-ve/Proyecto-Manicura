@@ -1,6 +1,7 @@
 require('dotenv').config({ quiet: true });
 const express = require('express');
 const { sequelize } = require('./models');
+const disenosRouter = require('./routes/disenos.routes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -16,6 +17,9 @@ app.get('/api/health', async (req, res) => {
     res.status(503).json({ api: 'ok', db: 'error', mensaje: err.message });
   }
 });
+
+// Rutas de la API: cada router añade sus rutas debajo de su prefijo
+app.use('/api/disenos', disenosRouter);
 
 app.listen(PORT, () => {
   console.log(`API de Sunglow escuchando en http://localhost:${PORT}`);
