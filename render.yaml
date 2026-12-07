@@ -7,7 +7,7 @@ services:
     runtime: node
     plan: free
     region: frankfurt # cerca de Supabase (eu-central-1 = Frankfurt): menos latencia con la BBDD
-    branch: main
+    branch: develop
     # Instala el back y el front y compila el front (client/dist).
     # --include=dev: Vite y Tailwind son devDependencies del front y hacen falta para compilar.
     buildCommand: npm ci --prefix server && npm ci --include=dev --prefix client && npm run build --prefix client
