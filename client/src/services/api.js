@@ -85,3 +85,5 @@ export const updateDesign = (token, id, formData) =>
   request(`/designs/${id}`, { method: "PUT", body: formData, token }); // { design }
 
 export const deleteDesign = (token, id) => request(`/designs/${id}`, { method: "DELETE", token });
+
+export const getMyProfile = (token) => request("/manicurists/me", { token }); // { profile }

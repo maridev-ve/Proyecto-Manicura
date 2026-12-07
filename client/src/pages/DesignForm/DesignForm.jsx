@@ -22,7 +22,7 @@ const validate = (form, photo, isEdit) => {
   return errors;
 };
 
-// /panel/disenos/nuevo y /panel/disenos/:id/editar → el mismo formulario para crear y para editar
+// /perfil/disenos/nuevo y /perfil/disenos/:id/editar → el mismo formulario para crear y para editar
 const DesignForm = () => {
   const { id } = useParams(); // solo existe al editar
   const isEdit = Boolean(id);
@@ -122,7 +122,7 @@ const DesignForm = () => {
     try {
       if (isEdit) await updateDesign(token, id, data);
       else await createDesign(token, data);
-      navigate("/panel?tab=disenos");
+      navigate("/perfil");
     } catch (err) {
       setErrors(err.errors || {});
       setError(err.message);

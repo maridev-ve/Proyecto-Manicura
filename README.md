@@ -78,9 +78,9 @@ Cada zona está **protegida por rol**: una clienta no puede entrar en la zona de
 |---|---|---|
 | ![Inicio](./docs/capturas/Inicio.png) | ![Detalle](./docs/capturas/Detalles.png) | ![Reservar](./docs/capturas/Reservar.png) |
 
-| Mis citas | Agenda | Mis servicios |
+| Mis citas | Perfil · Diseños | Perfil · Citas |
 |---|---|---|
-| ![Mis citas](./docs/capturas/Citas.png) | ![Agenda](./docs/capturas/Agenda.png) | ![Servicios](./docs/capturas/Servicio.png) |
+| ![Mis citas](./docs/capturas/Citas.png) | ![Perfil de la manicurista: diseños](./docs/capturas/Perfil-disenos.png) | ![Perfil de la manicurista: citas](./docs/capturas/Perfil-citas.png) |
 
 ---
 
