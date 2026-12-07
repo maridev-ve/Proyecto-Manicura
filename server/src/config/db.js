@@ -15,7 +15,7 @@ const sequelize = new Sequelize(process.env.DATABASE_URL, {
   define: {
     // Columnas en snake_case, como en el diagrama E/R.
     underscored: true,
-    // Solo Usuario guarda fecha de creación; el resto no lleva timestamps.
+    // Solo User guarda fecha de creación; el resto no lleva timestamps.
     timestamps: false,
   },
 });

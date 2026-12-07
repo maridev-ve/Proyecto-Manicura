@@ -1,27 +1,27 @@
-// Crea las tablas desde cero y las rellena con datos de ejemplo.
+// Crea las tables desde cero y las rellena con datos de ejemplo.
 // Uso: npm run db:seed
 // OJO: borra todo lo que haya en la BBDD (sync con force: true).
 const bcrypt = require('bcryptjs');
 const {
   sequelize,
-  Usuario,
-  PerfilManicurista,
-  HorarioDisponible,
-  TipoServicio,
-  Servicio,
-  Diseno,
-  Favorito,
-  Cita,
+  User,
+  ManicuristProfile,
+  AvailableSlot,
+  ServiceType,
+  Service,
+  Design,
+  Favorite,
+  Appointment,
 } = require('../models');
 
 // Contraseña común de todas las cuentas de prueba (cumple PASSWORD_REGEX).
-const PASSWORD_DEMO = 'Sunglow123';
+const DEMO_PASSWORD = 'Sunglow123';
 
 // Fotos provisionales; se sustituirán por fotos reales al hacer el CRUD de diseños.
-const foto = (semilla) => `https://picsum.photos/seed/sunglow-${semilla}/600/800`;
+const photo = (key) => `https://picsum.photos/seed/sunglow-${key}/600/800`;
 
 // Fecha YYYY-MM-DD a N días de hoy, para que las citas de ejemplo no caduquen.
-const diasDesdeHoy = (n) => {
+const daysFromToday = (n) => {
   const d = new Date();
   d.setDate(d.getDate() + n);
   return d.toISOString().slice(0, 10);
@@ -34,85 +34,85 @@ async function seed() {
   await sequelize.sync({ force: true });
   console.log('✔ Tablas creadas');
 
-  // Seguridad en Supabase: publica las tablas de "public" en una API REST propia,
+  // Seguridad en Supabase: publica las tables de "public" en una API REST propia,
   // accesible con la clave pública del proyecto. Sin RLS, cualquiera podría leer
-  // la tabla usuarios (emails, teléfonos, hashes). Activando RLS sin políticas se
+  // la tabla users (emails, teléfonos, hashes). Activando RLS sin políticas se
   // cierra esa puerta, y nuestro back sigue entrando porque se conecta como "postgres",
-  // que se salta RLS. Va aquí porque sync({ force: true }) recrea las tablas sin RLS.
-  const tablas = [Usuario, PerfilManicurista, HorarioDisponible, TipoServicio, Servicio, Diseno, Favorito, Cita];
-  for (const modelo of tablas) {
-    await sequelize.query(`ALTER TABLE "${modelo.tableName}" ENABLE ROW LEVEL SECURITY`);
+  // que se salta RLS. Va aquí porque sync({ force: true }) recrea las tables sin RLS.
+  const tables = [User, ManicuristProfile, AvailableSlot, ServiceType, Service, Design, Favorite, Appointment];
+  for (const model of tables) {
+    await sequelize.query(`ALTER TABLE "${model.tableName}" ENABLE ROW LEVEL SECURITY`);
   }
   console.log('✔ RLS activado en todas las tablas');
 
-  const password_hash = await bcrypt.hash(PASSWORD_DEMO, 10);
+  const password_hash = await bcrypt.hash(DEMO_PASSWORD, 10);
 
   // Todo dentro de una transacción: o se carga entero o no se carga nada.
   await sequelize.transaction(async (transaction) => {
     const opts = { transaction, validate: true };
 
     // --- Tipos de servicio (catálogo común) ---
-    const [gel, semi, acrilico, nailArt, rusa] = await TipoServicio.bulkCreate(
+    const [gel, semi, acrylic, nailArt, russian] = await ServiceType.bulkCreate(
       [
-        { nombre: 'Gel' },
-        { nombre: 'Semipermanente' },
-        { nombre: 'Acrílico' },
-        { nombre: 'Nail art' },
-        { nombre: 'Manicura rusa' },
+        { name: 'Gel' },
+        { name: 'Semipermanente' },
+        { name: 'Acrílico' },
+        { name: 'Nail art' },
+        { name: 'Manicura rusa' },
       ],
       opts
     );
 
     // --- Usuarios: 3 manicuristas y 3 clientas ---
-    const [uLucia, uCarmen, uAna, cSofia, cMarta, cElena] = await Usuario.bulkCreate(
+    const [uLucia, uCarmen, uAna, cSofia, cMarta, cElena] = await User.bulkCreate(
       [
-        { nombre: 'Lucía Romero', email: 'lucia@sunglow.dev', telefono: '612345678', password_hash, rol: 'manicurista' },
-        { nombre: 'Carmen Vidal', email: 'carmen@sunglow.dev', telefono: '+34623456789', password_hash, rol: 'manicurista' },
-        { nombre: 'Ana Torres', email: 'ana@sunglow.dev', telefono: '634567890', password_hash, rol: 'manicurista' },
-        { nombre: 'Sofía Martín', email: 'sofia@sunglow.dev', telefono: '645678901', password_hash, rol: 'cliente' },
-        { nombre: 'Marta Gil', email: 'marta@sunglow.dev', telefono: '656789012', password_hash, rol: 'cliente' },
-        { nombre: 'Elena Ruiz', email: 'elena@sunglow.dev', telefono: '667890123', password_hash, rol: 'cliente' },
+        { name: 'Lucía Romero', email: 'lucia@sunglow.dev', phone: '612345678', password_hash, role: 'manicurista' },
+        { name: 'Carmen Vidal', email: 'carmen@sunglow.dev', phone: '+34623456789', password_hash, role: 'manicurista' },
+        { name: 'Ana Torres', email: 'ana@sunglow.dev', phone: '634567890', password_hash, role: 'manicurista' },
+        { name: 'Sofía Martín', email: 'sofia@sunglow.dev', phone: '645678901', password_hash, role: 'cliente' },
+        { name: 'Marta Gil', email: 'marta@sunglow.dev', phone: '656789012', password_hash, role: 'cliente' },
+        { name: 'Elena Ruiz', email: 'elena@sunglow.dev', phone: '667890123', password_hash, role: 'cliente' },
       ],
       opts
     );
 
     // --- Perfiles profesionales ---
-    const [lucia, carmen, ana] = await PerfilManicurista.bulkCreate(
+    const [lucia, carmen, ana] = await ManicuristProfile.bulkCreate(
       [
         {
-          usuario_id: uLucia.id,
-          nombre_comercial: 'Lucía Nails Studio',
+          user_id: uLucia.id,
+          business_name: 'Lucía Nails Studio',
           bio: 'Especialista en nail art y diseños a mano alzada. 8 años de experiencia.',
-          foto_url: foto('perfil-lucia'),
-          modalidad: 'ambas',
-          direccion: 'Calle Alcalá 120',
-          ciudad: 'Madrid',
-          zona_domicilio: 'Salamanca, Retiro y Chamberí',
-          suplemento_domicilio: 10,
+          photo_url: photo('perfil-lucia'),
+          mode: 'ambas',
+          address: 'Calle Alcalá 120',
+          city: 'Madrid',
+          home_service_area: 'Salamanca, Retiro y Chamberí',
+          home_service_fee: 10,
           instagram_url: 'https://instagram.com/lucianails.studio',
           tiktok_url: 'https://tiktok.com/@lucianails',
         },
         {
           // Sin nombre comercial: el front mostrará "Carmen Vidal".
-          usuario_id: uCarmen.id,
-          nombre_comercial: null,
+          user_id: uCarmen.id,
+          business_name: null,
           bio: 'Manicura rusa y acabados naturales. Trabajo solo a domicilio.',
-          foto_url: foto('perfil-carmen'),
-          modalidad: 'domicilio',
-          ciudad: 'Madrid',
-          zona_domicilio: 'Centro, Arganzuela y Latina',
-          suplemento_domicilio: 8,
+          photo_url: photo('perfil-carmen'),
+          mode: 'domicilio',
+          city: 'Madrid',
+          home_service_area: 'Centro, Arganzuela y Latina',
+          home_service_fee: 8,
           instagram_url: 'https://instagram.com/carmen.manicura',
         },
         {
-          usuario_id: uAna.id,
-          nombre_comercial: 'Glow Ana',
+          user_id: uAna.id,
+          business_name: 'Glow Ana',
           bio: 'Acrílico, esculpidas y baby boomer. Te asesoro con el largo y la forma.',
-          foto_url: foto('perfil-ana'),
-          modalidad: 'local',
-          direccion: 'Avenida de la Constitución 15',
-          ciudad: 'Sevilla',
-          suplemento_domicilio: 0,
+          photo_url: photo('perfil-ana'),
+          mode: 'local',
+          address: 'Avenida de la Constitución 15',
+          city: 'Sevilla',
+          home_service_fee: 0,
           tiktok_url: 'https://tiktok.com/@glow.ana',
         },
       ],
@@ -120,97 +120,97 @@ async function seed() {
     );
 
     // --- Horarios (1 = lunes … 7 = domingo) ---
-    const turno = (manicurista_id, dias, hora_inicio, hora_fin) =>
-      dias.map((dia_semana) => ({ manicurista_id, dia_semana, hora_inicio, hora_fin }));
+    const shift = (manicurist_id, days, start_time, end_time) =>
+      days.map((weekday) => ({ manicurist_id, weekday, start_time, end_time }));
 
-    await HorarioDisponible.bulkCreate(
+    await AvailableSlot.bulkCreate(
       [
         // Lucía: lunes a viernes de mañana y tarde (dos franjas el mismo día)
-        ...turno(lucia.id, [1, 2, 3, 4, 5], '10:00', '14:00'),
-        ...turno(lucia.id, [1, 2, 3, 4, 5], '16:00', '20:00'),
+        ...shift(lucia.id, [1, 2, 3, 4, 5], '10:00', '14:00'),
+        ...shift(lucia.id, [1, 2, 3, 4, 5], '16:00', '20:00'),
         // Carmen: martes a sábado
-        ...turno(carmen.id, [2, 3, 4, 5, 6], '09:00', '15:00'),
+        ...shift(carmen.id, [2, 3, 4, 5, 6], '09:00', '15:00'),
         // Ana: lunes, miércoles, viernes y sábado
-        ...turno(ana.id, [1, 3, 5, 6], '11:00', '19:00'),
+        ...shift(ana.id, [1, 3, 5, 6], '11:00', '19:00'),
       ],
       opts
     );
 
     // --- Servicios: cada manicurista pone su precio y duración ---
-    const [luciaGel, luciaSemi, luciaArt, carmenRusa, carmenSemi, anaAcrilico, anaGel] =
-      await Servicio.bulkCreate(
+    const [luciaGel, luciaSemi, luciaArt, carmenRussian, carmenSemi, anaAcrylic, anaGel] =
+      await Service.bulkCreate(
         [
-          { manicurista_id: lucia.id, tipo_servicio_id: gel.id, nombre: 'Uñas de gel', precio: 35, duracion_min: 75 },
-          { manicurista_id: lucia.id, tipo_servicio_id: semi.id, nombre: 'Semipermanente', precio: 20, duracion_min: 45 },
-          { manicurista_id: lucia.id, tipo_servicio_id: nailArt.id, nombre: 'Nail art personalizado', precio: 45, duracion_min: 90 },
-          { manicurista_id: carmen.id, tipo_servicio_id: rusa.id, nombre: 'Manicura rusa', precio: 30, duracion_min: 60 },
-          { manicurista_id: carmen.id, tipo_servicio_id: semi.id, nombre: 'Semipermanente a domicilio', precio: 22, duracion_min: 45 },
-          { manicurista_id: ana.id, tipo_servicio_id: acrilico.id, nombre: 'Acrílico esculpido', precio: 40, duracion_min: 120 },
-          { manicurista_id: ana.id, tipo_servicio_id: gel.id, nombre: 'Relleno de gel', precio: 28, duracion_min: 60 },
+          { manicurist_id: lucia.id, service_type_id: gel.id, name: 'Uñas de gel', price: 35, duration_min: 75 },
+          { manicurist_id: lucia.id, service_type_id: semi.id, name: 'Semipermanente', price: 20, duration_min: 45 },
+          { manicurist_id: lucia.id, service_type_id: nailArt.id, name: 'Nail art personalizado', price: 45, duration_min: 90 },
+          { manicurist_id: carmen.id, service_type_id: russian.id, name: 'Manicura rusa', price: 30, duration_min: 60 },
+          { manicurist_id: carmen.id, service_type_id: semi.id, name: 'Semipermanente a domicilio', price: 22, duration_min: 45 },
+          { manicurist_id: ana.id, service_type_id: acrylic.id, name: 'Acrílico esculpido', price: 40, duration_min: 120 },
+          { manicurist_id: ana.id, service_type_id: gel.id, name: 'Relleno de gel', price: 28, duration_min: 60 },
         ],
         opts
       );
 
     // --- Diseños de la galería ---
-    const disenos = await Diseno.bulkCreate(
+    const designs = await Design.bulkCreate(
       [
-        { autora_id: lucia.id, tipo_servicio_id: nailArt.id, titulo: 'Flores de primavera', foto_url: foto('d1'), estilo: 'nail_art', color: 'rosa', descripcion: 'Flores pintadas a mano sobre base nude.' },
-        { autora_id: lucia.id, tipo_servicio_id: gel.id, titulo: 'Francesa clásica', foto_url: foto('d2'), estilo: 'francesa', color: 'blanco', descripcion: 'La de siempre, con punta fina.' },
-        { autora_id: lucia.id, tipo_servicio_id: nailArt.id, titulo: 'Galaxia', foto_url: foto('d3'), estilo: 'nail_art', color: 'azul', descripcion: 'Degradado azul y morado con purpurina.' },
-        { autora_id: lucia.id, tipo_servicio_id: semi.id, titulo: 'Rojo cereza', foto_url: foto('d4'), estilo: 'minimal', color: 'rojo' },
-        { autora_id: carmen.id, tipo_servicio_id: rusa.id, titulo: 'Nude natural', foto_url: foto('d5'), estilo: 'minimal', color: 'nude', descripcion: 'Cutícula perfecta y esmalte transparente rosado.' },
-        { autora_id: carmen.id, tipo_servicio_id: semi.id, titulo: 'Francesa de colores', foto_url: foto('d6'), estilo: 'francesa', color: 'multicolor', descripcion: 'Cada uña con la punta de un color.' },
-        { autora_id: carmen.id, tipo_servicio_id: rusa.id, titulo: 'Línea dorada', foto_url: foto('d7'), estilo: 'minimal', color: 'dorado' },
-        { autora_id: ana.id, tipo_servicio_id: acrilico.id, titulo: 'Baby boomer almendra', foto_url: foto('d8'), estilo: 'baby_boomer', color: 'nude', descripcion: 'Degradado de blanco a rosa en forma almendra.' },
-        { autora_id: ana.id, tipo_servicio_id: acrilico.id, titulo: 'Baby boomer coffin', foto_url: foto('d9'), estilo: 'baby_boomer', color: 'blanco' },
-        { autora_id: ana.id, tipo_servicio_id: gel.id, titulo: 'Verde salvia', foto_url: foto('d10'), estilo: 'minimal', color: 'verde' },
-        { autora_id: ana.id, tipo_servicio_id: acrilico.id, titulo: 'Leopardo', foto_url: foto('d11'), estilo: 'nail_art', color: 'marrón', descripcion: 'Animal print sobre base beige.' },
-        { autora_id: ana.id, tipo_servicio_id: gel.id, titulo: 'Francesa invertida', foto_url: foto('d12'), estilo: 'francesa', color: 'negro' },
+        { author_id: lucia.id, service_type_id: nailArt.id, title: 'Flores de primavera', photo_url: photo('d1'), style: 'nail_art', color: 'rosa', description: 'Flores pintadas a mano sobre base nude.' },
+        { author_id: lucia.id, service_type_id: gel.id, title: 'Francesa clásica', photo_url: photo('d2'), style: 'francesa', color: 'blanco', description: 'La de siempre, con punta fina.' },
+        { author_id: lucia.id, service_type_id: nailArt.id, title: 'Galaxia', photo_url: photo('d3'), style: 'nail_art', color: 'azul', description: 'Degradado azul y morado con purpurina.' },
+        { author_id: lucia.id, service_type_id: semi.id, title: 'Rojo cereza', photo_url: photo('d4'), style: 'minimal', color: 'rojo' },
+        { author_id: carmen.id, service_type_id: russian.id, title: 'Nude natural', photo_url: photo('d5'), style: 'minimal', color: 'nude', description: 'Cutícula perfecta y esmalte transparente rosado.' },
+        { author_id: carmen.id, service_type_id: semi.id, title: 'Francesa de colores', photo_url: photo('d6'), style: 'francesa', color: 'multicolor', description: 'Cada uña con la punta de un color.' },
+        { author_id: carmen.id, service_type_id: russian.id, title: 'Línea dorada', photo_url: photo('d7'), style: 'minimal', color: 'dorado' },
+        { author_id: ana.id, service_type_id: acrylic.id, title: 'Baby boomer almendra', photo_url: photo('d8'), style: 'baby_boomer', color: 'nude', description: 'Degradado de blanco a rosa en forma almendra.' },
+        { author_id: ana.id, service_type_id: acrylic.id, title: 'Baby boomer coffin', photo_url: photo('d9'), style: 'baby_boomer', color: 'blanco' },
+        { author_id: ana.id, service_type_id: gel.id, title: 'Verde salvia', photo_url: photo('d10'), style: 'minimal', color: 'verde' },
+        { author_id: ana.id, service_type_id: acrylic.id, title: 'Leopardo', photo_url: photo('d11'), style: 'nail_art', color: 'marrón', description: 'Animal print sobre base beige.' },
+        { author_id: ana.id, service_type_id: gel.id, title: 'Francesa invertida', photo_url: photo('d12'), style: 'francesa', color: 'negro' },
       ],
       opts
     );
-    const d = (n) => disenos[n - 1].id;
+    const d = (n) => designs[n - 1].id;
 
     // --- Favoritos ---
-    await Favorito.bulkCreate(
+    await Favorite.bulkCreate(
       [
-        { cliente_id: cSofia.id, diseno_id: d(1) },
-        { cliente_id: cSofia.id, diseno_id: d(8) },
-        { cliente_id: cSofia.id, diseno_id: d(5) },
-        { cliente_id: cMarta.id, diseno_id: d(3) },
-        { cliente_id: cMarta.id, diseno_id: d(8) },
-        { cliente_id: cElena.id, diseno_id: d(11) },
+        { client_id: cSofia.id, design_id: d(1) },
+        { client_id: cSofia.id, design_id: d(8) },
+        { client_id: cSofia.id, design_id: d(5) },
+        { client_id: cMarta.id, design_id: d(3) },
+        { client_id: cMarta.id, design_id: d(8) },
+        { client_id: cElena.id, design_id: d(11) },
       ],
       opts
     );
 
     // --- Citas: una de cada estado, en el pasado y en el futuro ---
-    await Cita.bulkCreate(
+    await Appointment.bulkCreate(
       [
         // Diseño de Lucía hecho por Lucía, en su local
-        { cliente_id: cSofia.id, manicurista_id: lucia.id, servicio_id: luciaArt.id, diseno_id: d(1), fecha: diasDesdeHoy(3), hora_inicio: '10:00', modalidad: 'local', precio_total: 45, estado: 'confirmada' },
+        { client_id: cSofia.id, manicurist_id: lucia.id, service_id: luciaArt.id, design_id: d(1), date: daysFromToday(3), start_time: '10:00', mode: 'local', total_price: 45, status: 'confirmada' },
         // Diseño de Ana hecho por Lucía: la autora y quien lo hace no tienen por qué coincidir
-        { cliente_id: cMarta.id, manicurista_id: lucia.id, servicio_id: luciaGel.id, diseno_id: d(8), fecha: diasDesdeHoy(3), hora_inicio: '16:30', modalidad: 'local', precio_total: 35, estado: 'pendiente' },
+        { client_id: cMarta.id, manicurist_id: lucia.id, service_id: luciaGel.id, design_id: d(8), date: daysFromToday(3), start_time: '16:30', mode: 'local', total_price: 35, status: 'pendiente' },
         // A domicilio: lleva dirección y el precio incluye el suplemento (30 + 8)
-        { cliente_id: cElena.id, manicurista_id: carmen.id, servicio_id: carmenRusa.id, diseno_id: d(5), fecha: diasDesdeHoy(5), hora_inicio: '11:00', modalidad: 'domicilio', direccion_domicilio: 'Calle Toledo 45, 3ºB', precio_total: 38, estado: 'pendiente' },
+        { client_id: cElena.id, manicurist_id: carmen.id, service_id: carmenRussian.id, design_id: d(5), date: daysFromToday(5), start_time: '11:00', mode: 'domicilio', home_address: 'Calle Toledo 45, 3ºB', total_price: 38, status: 'pendiente' },
         // Con foto propia en lugar de un diseño de la galería
-        { cliente_id: cSofia.id, manicurista_id: ana.id, servicio_id: anaAcrilico.id, diseno_id: null, foto_referencia: foto('ref-sofia'), fecha: diasDesdeHoy(7), hora_inicio: '12:00', modalidad: 'local', precio_total: 40, estado: 'pendiente' },
+        { client_id: cSofia.id, manicurist_id: ana.id, service_id: anaAcrylic.id, design_id: null, reference_photo_url: photo('ref-sofia'), date: daysFromToday(7), start_time: '12:00', mode: 'local', total_price: 40, status: 'pendiente' },
         // Historial
-        { cliente_id: cSofia.id, manicurista_id: lucia.id, servicio_id: luciaSemi.id, diseno_id: d(4), fecha: diasDesdeHoy(-14), hora_inicio: '17:00', modalidad: 'local', precio_total: 20, estado: 'completada' },
-        { cliente_id: cMarta.id, manicurista_id: ana.id, servicio_id: anaGel.id, diseno_id: d(10), fecha: diasDesdeHoy(-7), hora_inicio: '11:00', modalidad: 'local', precio_total: 28, estado: 'no_asistio' },
-        { cliente_id: cElena.id, manicurista_id: carmen.id, servicio_id: carmenSemi.id, diseno_id: d(6), fecha: diasDesdeHoy(-3), hora_inicio: '09:30', modalidad: 'domicilio', direccion_domicilio: 'Paseo de las Delicias 30', precio_total: 30, estado: 'cancelada' },
+        { client_id: cSofia.id, manicurist_id: lucia.id, service_id: luciaSemi.id, design_id: d(4), date: daysFromToday(-14), start_time: '17:00', mode: 'local', total_price: 20, status: 'completada' },
+        { client_id: cMarta.id, manicurist_id: ana.id, service_id: anaGel.id, design_id: d(10), date: daysFromToday(-7), start_time: '11:00', mode: 'local', total_price: 28, status: 'no_asistio' },
+        { client_id: cElena.id, manicurist_id: carmen.id, service_id: carmenSemi.id, design_id: d(6), date: daysFromToday(-3), start_time: '09:30', mode: 'domicilio', home_address: 'Paseo de las Delicias 30', total_price: 30, status: 'cancelada' },
       ],
       opts
     );
   });
 
-  const conteo = await Promise.all(
-    [Usuario, PerfilManicurista, HorarioDisponible, TipoServicio, Servicio, Diseno, Favorito, Cita].map(
+  const counts = await Promise.all(
+    [User, ManicuristProfile, AvailableSlot, ServiceType, Service, Design, Favorite, Appointment].map(
       async (m) => `${m.tableName}: ${await m.count()}`
     )
   );
-  console.log('✔ Datos de ejemplo cargados\n  ' + conteo.join('\n  '));
-  console.log(`\nCuentas de prueba: <nombre>@sunglow.dev / ${PASSWORD_DEMO}`);
+  console.log('✔ Datos de ejemplo cargados\n  ' + counts.join('\n  '));
+  console.log(`\nCuentas de prueba: <nombre>@sunglow.dev / ${DEMO_PASSWORD}`);
 }
 
 seed()

@@ -4,7 +4,22 @@
 
 **PK** clave primaria**FK** clave foránea**UQ** valor único**1 / N / 0..1** cardinalidad
 
-En el móvil, desliza el diagrama hacia los lados. `manicurista_id` siempre apunta a `PerfilManicurista.id`, y `cliente_id` a `Usuario.id`.
+En el móvil, desliza el diagrama hacia los lados. `manicurist_id` siempre apunta a `ManicuristProfile.id` (PerfilManicurista), y `client_id` a `User.id` (Usuario).
+
+## Nombres en el código
+
+El diagrama y este documento usan los nombres en español; en el código (modelos de Sequelize, tablas y columnas) están en inglés. Los valores guardados (`cliente`, `pendiente`, `francesa`…) siguen en español.
+
+| Entidad | Modelo | Tabla | Columnas que cambian de nombre |
+| --- | --- | --- | --- |
+| Usuario | `User` | `users` | nombre → `name`, telefono → `phone`, rol → `role`, creado_en → `created_at` |
+| PerfilManicurista | `ManicuristProfile` | `manicurist_profiles` | usuario_id → `user_id`, nombre_comercial → `business_name`, foto_url → `photo_url`, modalidad → `mode`, direccion → `address`, ciudad → `city`, zona_domicilio → `home_service_area`, suplemento_domicilio → `home_service_fee` |
+| HorarioDisponible | `AvailableSlot` | `available_slots` | manicurista_id → `manicurist_id`, dia_semana → `weekday`, hora_inicio → `start_time`, hora_fin → `end_time` |
+| TipoServicio | `ServiceType` | `service_types` | nombre → `name` |
+| Servicio | `Service` | `services` | tipo_servicio_id → `service_type_id`, nombre → `name`, precio → `price`, duracion_min → `duration_min` |
+| Diseño | `Design` | `designs` | autora_id → `author_id`, titulo → `title`, foto_url → `photo_url`, estilo → `style`, descripcion → `description` |
+| Favorito | `Favorite` | `favorites` | cliente_id → `client_id`, diseno_id → `design_id` |
+| Cita | `Appointment` | `appointments` | servicio_id → `service_id`, foto_referencia → `reference_photo_url`, fecha → `date`, hora_inicio → `start_time`, modalidad → `mode`, direccion_domicilio → `home_address`, precio_total → `total_price`, estado → `status` |
 
 ## Relaciones
 
@@ -33,11 +48,11 @@ La clienta solo puede cancelar desde la app con más de 24 h de antelación. Con
 
 ### Sin solapamientos
 
-La restricción `UQ` evita dos citas a la misma hora de inicio. Además, el backend comprueba que `[hora_inicio, hora_inicio + duración)` no choque con otra cita activa de esa manicurista y que caiga dentro de su horario.
+La restricción `UQ` evita dos citas a la misma hora de inicio. Además, el backend comprueba que `[start_time, start_time + duración)` no choque con otra cita activa de esa manicurista y que caiga dentro de su horario.
 
 ### Domicilio
 
-Si `modalidad = domicilio`, `direccion_domicilio` es obligatoria y al precio se suma el `suplemento_domicilio` de la manicurista.
+Si `mode = domicilio`, `home_address` es obligatoria y al precio se suma el `home_service_fee` de la manicurista.
 
 ## Decisiones de diseño
 

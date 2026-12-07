@@ -1,30 +1,30 @@
-// Middleware para rutas que necesitan sesión: comprueba el token y deja el usuario en req.usuario
-const { verificarToken } = require('../utils/token');
+// Middleware para rutas que necesitan sesión: comprueba el token y deja el usuario en req.user
+const { verifyToken } = require('../utils/token');
 
-const requiereSesion = (req, res, next) => {
+const requireAuth = (req, res, next) => {
   // El front lo envía en la cabecera: Authorization: Bearer <token>
-  const [tipo, token] = (req.headers.authorization || '').split(' ');
+  const [type, token] = (req.headers.authorization || '').split(' ');
 
-  if (tipo !== 'Bearer' || !token) {
-    return res.status(401).json({ mensaje: 'Necesitas iniciar sesión' });
+  if (type !== 'Bearer' || !token) {
+    return res.status(401).json({ message: 'Necesitas iniciar sesión' });
   }
 
   try {
-    const { id, rol } = verificarToken(token);
-    req.usuario = { id, rol };
+    const { id, role } = verifyToken(token);
+    req.user = { id, role };
     next(); // todo bien: pasa al controller
   } catch {
     // Caducado, manipulado o firmado con otro secreto: se trata igual
-    res.status(401).json({ mensaje: 'Tu sesión no es válida o ha caducado' });
+    res.status(401).json({ message: 'Tu sesión no es válida o ha caducado' });
   }
 };
 
-// Para rutas de un solo rol, p. ej. router.post('/', requiereSesion, soloRol('manicurista'), crear)
-const soloRol = (...roles) => (req, res, next) => {
-  if (!roles.includes(req.usuario?.rol)) {
-    return res.status(403).json({ mensaje: 'No tienes permiso para hacer esto' });
+// Para rutas de un solo rol, p. ej. router.post('/', requireAuth, requireRole('manicurista'), create)
+const requireRole = (...roles) => (req, res, next) => {
+  if (!roles.includes(req.user?.role)) {
+    return res.status(403).json({ message: 'No tienes permiso para hacer esto' });
   }
   next();
 };
 
-module.exports = { requiereSesion, soloRol };
+module.exports = { requireAuth, requireRole };
