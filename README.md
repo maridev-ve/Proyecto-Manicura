@@ -6,8 +6,9 @@ Sunglow es una aplicación web *mobile-first* para reservar citas de manicura. L
 
 > Proyecto individual FullStack de fin de curso · React + Express + PostgreSQL
 
-🔗 **App desplegada:** [ENLACE AL FRONT]
-🔗 **API desplegada:** [ENLACE AL BACK]
+🔗 **App desplegada:** [ENLACE DE RENDER]
+🔗 **API desplegada:** [ENLACE DE RENDER]/api/health
+> ⏳ Está en el plan gratis de Render: si nadie la usa en 15 min se duerme, y la primera visita tarda ~1 min en despertarla.
 🗂️ **Tablero Trello:** https://trello.com/b/ukKAsidG/proyecto-personal-manicura
 
 ---
@@ -24,9 +25,10 @@ Sunglow es una aplicación web *mobile-first* para reservar citas de manicura. L
 8. [Estructura del proyecto](#-estructura-del-proyecto)
 9. [Cómo ejecutarlo en local](#-cómo-ejecutarlo-en-local)
 10. [Tests](#-tests)
-11. [Metodología de trabajo](#-metodología-de-trabajo)
-12. [Mejoras futuras](#-mejoras-futuras)
-13. [Autora](#-autora)
+11. [Despliegue](#-despliegue)
+12. [Metodología de trabajo](#-metodología-de-trabajo)
+13. [Mejoras futuras](#-mejoras-futuras)
+14. [Autora](#-autora)
 
 ---
 
@@ -105,9 +107,8 @@ Cada zona está **protegida por rol**: una clienta no puede entrar en la zona de
 - Row Level Security activado: la API automática de Supabase queda cerrada y solo se accede a los datos a través de la API de Express
 
 **Despliegue**
-- Front: [Vercel / Netlify]
-- Back: Render
-- Base de datos: Supabase
+- Front y back: Render (un solo servicio web: Express sirve la API y el front compilado)
+- Base de datos y fotos: Supabase (PostgreSQL + Storage)
 
 ---
 
@@ -312,6 +313,28 @@ cd client && npm test   # Vitest
 | `server/tests/displayName.test.js` | Nombre comercial opcional: si no hay, se muestra el nombre de la manicurista |
 | `server/tests/appointmentRules.test.js` | Regla de las 24 h para cancelar, modalidades permitidas y fecha de hoy |
 | `client/src/utils/format.test.js` | Formato de fechas ("Mar 8 dic") y precios ("22,5 €") |
+
+---
+
+## ☁️ Despliegue
+
+Todo va en **un solo servicio web de Render**, descrito en [`render.yaml`](./render.yaml):
+
+1. **Build:** instala `server/` y `client/` y compila el front (`client/dist`).
+2. **Start:** arranca Express. En producción (`NODE_ENV=production`), Express sirve:
+   - `/api/...` → la API
+   - cualquier otra ruta → el `index.html` del front, y React Router pinta la página
+
+**Por qué un solo servicio y no front y back por separado:** una sola URL, sin CORS (el front y la API comparten origen) y sin configurar la URL de la API en el front: las peticiones a `/api` funcionan igual que en local con el proxy de Vite.
+
+**Variables de entorno en Render** (nunca en el código):
+
+| Variable | De dónde sale |
+|---|---|
+| `DATABASE_URL` | Supabase → Connect → **Session pooler** |
+| `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API Keys |
+| `JWT_SECRET` | La genera Render |
+| `SUPABASE_URL`, `NODE_ENV` | Ya vienen en `render.yaml` |
 
 ---
 
