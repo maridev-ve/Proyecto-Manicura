@@ -161,12 +161,15 @@ const DesignForm = () => {
           <button
             type="button"
             onClick={() => fileInputRef.current.click()}
-            className={`flex aspect-[4/5] w-full items-center justify-center overflow-hidden rounded-3xl border-2 border-dashed ${
+            // Sin foto: hueco 4/5 donde tocar. Con foto: la caja se adapta a la foto (se ve tal cual se publicará)
+            className={`flex w-full items-center justify-center overflow-hidden rounded-3xl border-2 border-dashed ${
+              preview ? "" : "aspect-[4/5]"
+            } ${
               errors.photo ? "border-maroon" : "border-gray-300"
             } bg-gray-50`}
           >
             {preview ? (
-              <img src={preview} alt="Vista previa del diseño" className="size-full object-cover" />
+              <img src={preview} alt="Vista previa del diseño" className="max-h-[70vh] w-full object-contain" />
             ) : (
               <span className="text-center text-gray-500">
                 <span className="block text-4xl">+</span>

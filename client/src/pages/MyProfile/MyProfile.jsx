@@ -200,16 +200,17 @@ const DesignsSection = ({ designs, setDesigns, token }) => {
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-4">
+        // columns-2 como en Inicio: cada foto ocupa su altura real (estilo Pinterest), sin recortar
+        <div className="columns-2 gap-4">
           {designs.map((design) => (
-            <article key={design.id}>
+            <article key={design.id} className="mb-4 break-inside-avoid">
               <div className="relative">
                 <Link to={`/diseno/${design.id}`}>
                   <img
                     src={design.photo_url}
                     alt={design.title}
                     loading="lazy"
-                    className="aspect-[4/3] w-full rounded-3xl bg-blush object-cover"
+                    className="w-full rounded-3xl bg-blush"
                   />
                 </Link>
                 {organizing && (

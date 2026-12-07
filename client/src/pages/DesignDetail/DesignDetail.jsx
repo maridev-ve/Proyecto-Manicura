@@ -53,7 +53,8 @@ const DesignDetail = () => {
         <img
           src={design.photo_url}
           alt={design.title}
-          className="aspect-[4/5] w-full rounded-3xl bg-blush object-cover"
+          // Sin molde fijo: la foto se ve entera con su forma real (si es muy alta, se limita a la pantalla)
+          className="max-h-[75vh] w-full rounded-3xl bg-blush object-contain"
         />
         <button
           type="button"
