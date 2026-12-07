@@ -32,9 +32,16 @@ const BottomNav = () => {
         <span className="size-10" />
       ) : user ? (
         <>
-          <NavLink to="/citas" className={tabClass} aria-label="Mis citas">
-            <CalendarIcon />
-          </NavLink>
+          {/* Cada rol ve su pestaña: la clienta, sus citas; la manicurista, su panel */}
+          {user.role === "manicurista" ? (
+            <NavLink to="/panel" className={tabClass} aria-label="Mi panel">
+              <PanelIcon />
+            </NavLink>
+          ) : (
+            <NavLink to="/citas" className={tabClass} aria-label="Mis citas">
+              <CalendarIcon />
+            </NavLink>
+          )}
 
           {/* Avatar con la inicial: al pulsarlo se abre el menú de cuenta */}
           <div className="relative">
@@ -108,6 +115,15 @@ const CalendarIcon = () => (
   <Icon>
     <rect x="3" y="5" width="18" height="16" rx="2" />
     <path d="M3 10h18M8 3v4M16 3v4" />
+  </Icon>
+);
+
+const PanelIcon = () => (
+  <Icon>
+    <rect x="3" y="3" width="7" height="7" rx="1.5" />
+    <rect x="14" y="3" width="7" height="7" rx="1.5" />
+    <rect x="3" y="14" width="7" height="7" rx="1.5" />
+    <rect x="14" y="14" width="7" height="7" rx="1.5" />
   </Icon>
 );
 
