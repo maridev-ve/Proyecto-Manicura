@@ -1,7 +1,6 @@
+import { useState } from "react";
 import { NavLink } from "react-router";
-
-// Sesión falsa hasta la tarjeta de login: cambia null por { name: "Lili" } para ver la barra con sesión
-const session = null;
+import { useAuth } from "../../hooks/useAuth";
 
 // Clases comunes de cada pestaña; la activa lleva el borde granate de las capturas
 const tabClass = ({ isActive }) =>
@@ -10,6 +9,14 @@ const tabClass = ({ isActive }) =>
   }`;
 
 const BottomNav = () => {
+  const { user, loading, logout } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const handleLogout = () => {
+    setMenuOpen(false);
+    logout();
+  };
+
   return (
     <nav className="fixed inset-x-0 bottom-0 mx-auto flex h-20 w-full max-w-md items-center justify-around border-t border-gray-200 bg-white">
       <NavLink to="/" end className={tabClass} aria-label="Inicio">
@@ -20,16 +27,40 @@ const BottomNav = () => {
         <SearchIcon />
       </NavLink>
 
-      {session ? (
+      {/* Mientras se comprueba el token guardado, hueco vacío: así no parpadea "Entrar" al recargar con sesión */}
+      {loading ? (
+        <span className="size-10" />
+      ) : user ? (
         <>
           <NavLink to="/citas" className={tabClass} aria-label="Mis citas">
             <CalendarIcon />
           </NavLink>
 
-          {/* Avatar con la inicial; el menú de cuenta (cerrar sesión) llegará con el login */}
-          <span className="flex size-10 items-center justify-center rounded-full bg-blush font-semibold text-maroon">
-            {session.name[0].toUpperCase()}
-          </span>
+          {/* Avatar con la inicial: al pulsarlo se abre el menú de cuenta */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setMenuOpen((open) => !open)}
+              aria-expanded={menuOpen}
+              aria-label="Mi cuenta"
+              className="flex size-10 items-center justify-center rounded-full bg-blush font-semibold text-maroon"
+            >
+              {user.name[0].toUpperCase()}
+            </button>
+
+            {menuOpen && (
+              <div className="absolute right-0 bottom-14 w-52 rounded-2xl border border-gray-200 bg-white p-2 shadow-lg">
+                <p className="truncate px-3 py-2 text-sm text-gray-500">{user.name}</p>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="w-full rounded-xl px-3 py-2 text-left hover:bg-gray-100"
+                >
+                  Cerrar sesión
+                </button>
+              </div>
+            )}
+          </div>
         </>
       ) : (
         <NavLink

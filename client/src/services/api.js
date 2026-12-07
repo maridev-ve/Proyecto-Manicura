@@ -1,12 +1,47 @@
 // Todas las llamadas a la API en un solo sitio: si cambia la URL o el formato, se toca aquí
 
+// Petición genérica: añade el token si lo hay, envía JSON y convierte los errores de la API en excepciones
+const request = async (path, { method = "GET", body, token } = {}) => {
+  const headers = {};
+  if (body) headers["Content-Type"] = "application/json";
+  // Las rutas protegidas del back (requireAuth) esperan: Authorization: Bearer <token>
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  const res = await fetch(`/api${path}`, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+
+  // Si el servidor está caído, la respuesta puede no ser JSON
+  const data = await res.json().catch(() => ({}));
+
+  if (!res.ok) {
+    // La API responde { message, errors }: se guardan en el error para que el formulario los muestre
+    const error = new Error(data.message || "Algo ha fallado. Inténtalo de nuevo");
+    error.status = res.status;
+    error.errors = data.errors || {};
+    throw error;
+  }
+  return data;
+};
+
+// --- Diseños ---
+
 // Pide una página de diseños, opcionalmente filtrada por estilo
-export const getDesigns = async ({ style, page = 1, limit = 10 } = {}) => {
+export const getDesigns = ({ style, page = 1, limit = 10 } = {}) => {
   // URLSearchParams arma "?style=francesa&page=2" y escapa los valores
   const params = new URLSearchParams({ page, limit });
   if (style) params.set("style", style);
-
-  const res = await fetch(`/api/designs?${params}`);
-  if (!res.ok) throw new Error("No se pudieron cargar los diseños");
-  return res.json(); // { designs, total, page, totalPages }
+  return request(`/designs?${params}`); // { designs, total, page, totalPages }
 };
+
+// --- Sesión ---
+
+export const loginRequest = (email, password) =>
+  request("/auth/login", { method: "POST", body: { email, password } }); // { token, user }
+
+export const registerRequest = ({ name, email, phone, password }) =>
+  request("/auth/register", { method: "POST", body: { name, email, phone, password } }); // { token, user }
+
+export const getMe = (token) => request("/auth/me", { token }); // { user }
