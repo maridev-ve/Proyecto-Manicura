@@ -6,6 +6,7 @@ import Login from "./pages/Login";
 import MyAppointments from "./pages/MyAppointments";
 import BookAppointment from "./pages/BookAppointment";
 import ManicuristPanel from "./pages/ManicuristPanel";
+import DesignForm from "./pages/DesignForm";
 import NotFound from "./pages/NotFound";
 import ManicuristProfile from "./pages/ManicuristProfile";
 import Layout from "./components/Layout";
@@ -32,6 +33,8 @@ function App() {
         {/* Solo manicuristas */}
         <Route element={<ProtectedRoute roles={["manicurista"]} />}>
           <Route path="/panel" element={<ManicuristPanel />} />
+          <Route path="/panel/disenos/nuevo" element={<DesignForm />} />
+          <Route path="/panel/disenos/:id/editar" element={<DesignForm />} />
         </Route>
 
         <Route path="*" element={<NotFound />} />

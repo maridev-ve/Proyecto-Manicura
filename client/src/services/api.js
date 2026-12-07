@@ -1,19 +1,23 @@
 // Todas las llamadas a la API en un solo sitio: si cambia la URL o el formato, se toca aquí
 
-// Petición genérica: añade el token si lo hay, envía JSON y convierte los errores de la API en excepciones
+// Petición genérica: añade el token si lo hay, envía JSON (o FormData con archivos)
+// y convierte los errores de la API en excepciones
 const request = async (path, { method = "GET", body, token } = {}) => {
   const headers = {};
-  if (body) headers["Content-Type"] = "application/json";
+  // FormData (formularios con foto) se envía tal cual: el navegador pone él solo el Content-Type
+  // multipart con su "boundary". Si lo pusiéramos a mano, el back no sabría separar los campos.
+  const isFormData = body instanceof FormData;
+  if (body && !isFormData) headers["Content-Type"] = "application/json";
   // Las rutas protegidas del back (requireAuth) esperan: Authorization: Bearer <token>
   if (token) headers.Authorization = `Bearer ${token}`;
 
   const res = await fetch(`/api${path}`, {
     method,
     headers,
-    body: body ? JSON.stringify(body) : undefined,
+    body: body && !isFormData ? JSON.stringify(body) : body,
   });
 
-  // Si el servidor está caído, la respuesta puede no ser JSON
+  // Si el servidor está caído (o es un 204 sin contenido), la respuesta puede no ser JSON
   const data = await res.json().catch(() => ({}));
 
   if (!res.ok) {
@@ -66,3 +70,18 @@ export const getSchedule = (token) => request("/appointments/schedule", { token 
 
 export const updateAppointmentStatus = (token, id, status) =>
   request(`/appointments/${id}/status`, { method: "PUT", body: { status }, token }); // { appointment }
+
+// --- Gestión de diseños (manicurista) ---
+
+export const getServiceTypes = () => request("/service-types"); // { serviceTypes }
+
+export const getMyDesigns = (token) => request("/designs/mine", { token }); // { designs }
+
+// formData: título, estilo, tipo, color, descripción y la foto en el campo "photo"
+export const createDesign = (token, formData) =>
+  request("/designs", { method: "POST", body: formData, token }); // { design }
+
+export const updateDesign = (token, id, formData) =>
+  request(`/designs/${id}`, { method: "PUT", body: formData, token }); // { design }
+
+export const deleteDesign = (token, id) => request(`/designs/${id}`, { method: "DELETE", token });
