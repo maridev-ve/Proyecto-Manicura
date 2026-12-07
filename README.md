@@ -6,8 +6,8 @@ Sunglow es una aplicación web *mobile-first* para reservar citas de manicura. L
 
 > Proyecto individual FullStack de fin de curso · React + Express + PostgreSQL
 
-🔗 **App desplegada:** [ENLACE DE RENDER]
-🔗 **API desplegada:** [ENLACE DE RENDER]/api/health
+🔗 **App desplegada:** https://sunglow.onrender.com
+🔗 **API desplegada:** https://sunglow.onrender.com/api/health
 > ⏳ Está en el plan gratis de Render: si nadie la usa en 15 min se duerme, y la primera visita tarda ~1 min en despertarla.
 🗂️ **Tablero Trello:** https://trello.com/b/ukKAsidG/proyecto-personal-manicura
 
