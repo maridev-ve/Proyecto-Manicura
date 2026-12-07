@@ -164,20 +164,24 @@ Los nombres del código (modelos, tablas, columnas y rutas de la API) están en 
 
 ## 🔌 API
 
-Todas las rutas empiezan por `/api`. Las marcadas con 🔒 necesitan token JWT, y las de 💼, además, rol de manicurista.
+Todas las rutas empiezan por `/api`. Las marcadas con 🔒 necesitan token JWT, y las de 💼, además, rol de manicurista. ✅ = ya implementada.
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | `/health` ✅ | Comprueba que la API funciona y llega a la base de datos |
 
 ### Autenticación
 | Método | Ruta | Descripción |
 |---|---|---|
-| POST | `/auth/register` | Registrar usuario |
-| POST | `/auth/login` | Iniciar sesión y obtener token |
-| GET | `/auth/me` 🔒 | Recuperar la sesión a partir del token |
+| POST | `/auth/register` ✅ | Registrar una cuenta de clienta |
+| POST | `/auth/login` ✅ | Iniciar sesión y obtener token |
+| GET | `/auth/me` 🔒 ✅ | Recuperar la sesión a partir del token |
 
 ### Galería y manicuristas
 | Método | Ruta | Descripción |
 |---|---|---|
-| GET | `/designs` | Listar diseños con filtro por estilo (`?style=`) y paginación (`?page=&limit=`) |
-| GET | `/designs/:id` | Ver un diseño |
+| GET | `/designs` ✅ | Listar diseños con filtro por estilo (`?style=`) y paginación (`?page=&limit=`) |
+| GET | `/designs/:id` ✅ | Ver un diseño con su autora y sus servicios |
 | GET | `/manicurists` | Listar manicuristas (filtrable por tipo de servicio) |
 | GET | `/manicurists/:id` | Perfil público con servicios y diseños |
 | GET | `/manicurists/:id/slots` | Horas libres para un día |
@@ -186,11 +190,11 @@ Todas las rutas empiezan por `/api`. Las marcadas con 🔒 necesitan token JWT, 
 ### Citas
 | Método | Ruta | Descripción |
 |---|---|---|
-| POST | `/appointments` 🔒 | Reservar una cita |
-| GET | `/appointments/mine` 🔒 | Citas de la clienta |
-| PUT | `/appointments/:id/cancel` 🔒 | Cancelar (regla de 24 h) |
-| GET | `/appointments/schedule` 🔒💼 | Agenda de la manicurista |
-| PUT | `/appointments/:id/status` 🔒💼 | Confirmar, completar o marcar como no asistida |
+| POST | `/appointments` 🔒 ✅ | Solicitar una cita (queda `pendiente`; solo clientas) |
+| GET | `/appointments/mine` 🔒 ✅ | Citas de la clienta |
+| PUT | `/appointments/:id/cancel` 🔒 ✅ | Cancelar (regla de 24 h) |
+| GET | `/appointments/schedule` 🔒💼 ✅ | Agenda de la manicurista: pendientes y confirmadas de hoy en adelante |
+| PUT | `/appointments/:id/status` 🔒💼 ✅ | Aceptar (`confirmada`) o rechazar (`cancelada`) una solicitud pendiente |
 
 ### Gestión de la manicurista
 | Método | Ruta | Descripción |

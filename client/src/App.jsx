@@ -4,6 +4,7 @@ import Search from "./pages/Search";
 import DesignDetail from "./pages/DesignDetail";
 import Login from "./pages/Login";
 import MyAppointments from "./pages/MyAppointments";
+import BookAppointment from "./pages/BookAppointment";
 import ManicuristPanel from "./pages/ManicuristPanel";
 import NotFound from "./pages/NotFound";
 import ManicuristProfile from "./pages/ManicuristProfile";
@@ -25,6 +26,7 @@ function App() {
         {/* Solo clientas */}
         <Route element={<ProtectedRoute roles={["cliente"]} />}>
           <Route path="/citas" element={<MyAppointments />} />
+          <Route path="/diseno/:id/reservar" element={<BookAppointment />} />
         </Route>
 
         {/* Solo manicuristas */}
