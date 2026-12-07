@@ -4,21 +4,34 @@ import Search from "./pages/Search";
 import DesignDetail from "./pages/DesignDetail";
 import Login from "./pages/Login";
 import MyAppointments from "./pages/MyAppointments";
+import ManicuristPanel from "./pages/ManicuristPanel";
 import NotFound from "./pages/NotFound";
 import ManicuristProfile from "./pages/ManicuristProfile";
 import Layout from "./components/Layout";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 // Las URLs se quedan en español: son lo que ve la usuaria en el navegador
 function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
+        {/* Públicas: la galería se ve sin login */}
         <Route path="/" element={<Home />} />
         <Route path="/buscar" element={<Search />} />
         <Route path="/diseno/:id" element={<DesignDetail />} />
-        <Route path="/entrar" element={<Login />} />
-        <Route path="/citas" element={<MyAppointments />} />
         <Route path="/manicurista/:id" element={<ManicuristProfile />} />
+        <Route path="/entrar" element={<Login />} />
+
+        {/* Solo clientas */}
+        <Route element={<ProtectedRoute roles={["cliente"]} />}>
+          <Route path="/citas" element={<MyAppointments />} />
+        </Route>
+
+        {/* Solo manicuristas */}
+        <Route element={<ProtectedRoute roles={["manicurista"]} />}>
+          <Route path="/panel" element={<ManicuristPanel />} />
+        </Route>
+
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
