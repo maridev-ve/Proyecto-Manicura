@@ -1,5 +1,6 @@
-// GET /api/designs: lista de diseños con filtro por estilo y paginación
-const { Design } = require('../models');
+// Diseños de la galería (/api/designs): lista con filtros y detalle de uno
+const { Design, ManicuristProfile, Service, ServiceType, User } = require('../models');
+const { getDisplayName } = require('../utils/displayName');
 
 const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 30;
@@ -51,4 +52,47 @@ const listDesigns = async (req, res) => {
   }
 };
 
-module.exports = { listDesigns };
+// GET /api/designs/:id → un diseño con su tipo y su autora (con sus servicios, para poder reservar)
+const getDesign = async (req, res) => {
+  try {
+    // "/api/designs/abc" no es un id válido: mejor 404 que dejar que Postgres lance un error
+    const id = toPositiveInt(req.params.id, null);
+    if (!id) {
+      return res.status(404).json({ message: 'Ese diseño no existe' });
+    }
+
+    const design = await Design.findByPk(id, {
+      include: [
+        { model: ServiceType, as: 'type', attributes: ['id', 'name'] },
+        {
+          model: ManicuristProfile,
+          as: 'author',
+          attributes: ['id', 'business_name', 'photo_url', 'mode', 'city', 'home_service_fee'],
+          include: [
+            { model: User, as: 'user', attributes: ['name'] },
+            { model: Service, as: 'services', attributes: ['id', 'name', 'price', 'duration_min'] },
+          ],
+        },
+      ],
+      // Servicios ordenados del más barato al más caro: el primero es el "Desde X €"
+      order: [[{ model: ManicuristProfile, as: 'author' }, { model: Service, as: 'services' }, 'price', 'ASC']],
+    });
+
+    // findByPk devuelve null si no existe
+    if (!design) {
+      return res.status(404).json({ message: 'Ese diseño no existe' });
+    }
+
+    // toJSON() convierte la instancia de Sequelize en un objeto normal que se puede modificar
+    const data = design.toJSON();
+    const { user, ...author } = data.author;
+    data.author = { ...author, display_name: getDisplayName(data.author) };
+
+    res.json({ design: data });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'No se pudo cargar el diseño' });
+  }
+};
+
+module.exports = { listDesigns, getDesign };

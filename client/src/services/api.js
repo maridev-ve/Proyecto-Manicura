@@ -45,3 +45,24 @@ export const registerRequest = ({ name, email, phone, password }) =>
   request("/auth/register", { method: "POST", body: { name, email, phone, password } }); // { token, user }
 
 export const getMe = (token) => request("/auth/me", { token }); // { user }
+
+// --- Detalle de diseño ---
+
+export const getDesign = (id) => request(`/designs/${id}`); // { design } con su autora y sus servicios
+
+// --- Citas ---
+
+// Clienta
+export const createAppointment = (token, data) =>
+  request("/appointments", { method: "POST", body: data, token }); // { appointment }
+
+export const getMyAppointments = (token) => request("/appointments/mine", { token }); // { appointments }
+
+export const cancelAppointment = (token, id) =>
+  request(`/appointments/${id}/cancel`, { method: "PUT", token }); // { appointment }
+
+// Manicurista
+export const getSchedule = (token) => request("/appointments/schedule", { token }); // { appointments }
+
+export const updateAppointmentStatus = (token, id, status) =>
+  request(`/appointments/${id}/status`, { method: "PUT", body: { status }, token }); // { appointment }
