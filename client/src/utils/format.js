@@ -40,3 +40,30 @@ export const todayString = () => {
   const pad = (n) => String(n).padStart(2, "0");
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 };
+
+// "Ana Martínez" → "Ana M." (como en la agenda de las capturas: más corto y más discreto)
+export const shortName = (name = "") => {
+  const [first, ...rest] = name.trim().split(/\s+/);
+  return rest.length ? `${first} ${rest[0][0]}.` : first;
+};
+
+// Etiqueta del día en las listas de citas: "Hoy", "Mañana" o "Mar 8"
+export const dayLabel = (date) => {
+  const today = todayString();
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const pad = (n) => String(n).padStart(2, "0");
+  const tomorrowString = `${tomorrow.getFullYear()}-${pad(tomorrow.getMonth() + 1)}-${pad(tomorrow.getDate())}`;
+  if (date === today) return "Hoy";
+  if (date === tomorrowString) return "Mañana";
+  return formatDate(date).split(" ").slice(0, 2).join(" "); // "Mar 8 dic" → "Mar 8"
+};
+
+// ¿La fecha cae en la semana actual (de lunes a domingo)?
+export const isThisWeek = (date) => {
+  const now = new Date();
+  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
+  const nextMonday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 7);
+  const day = new Date(`${date}T00:00`);
+  return day >= monday && day < nextMonday;
+};

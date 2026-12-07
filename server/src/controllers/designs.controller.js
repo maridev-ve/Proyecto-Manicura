@@ -1,6 +1,7 @@
 // Diseños de la galería (/api/designs): lista con filtros y detalle de uno
 const { Design, ManicuristProfile, Service, ServiceType, User } = require('../models');
 const { getDisplayName } = require('../utils/displayName');
+const { uploadDesignPhoto, deleteDesignPhoto } = require('../config/storage');
 
 const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 30;
@@ -95,4 +96,130 @@ const getDesign = async (req, res) => {
   }
 };
 
-module.exports = { listDesigns, getDesign };
+// ---------- Gestión de diseños propios (solo manicuristas) ----------
+
+// El perfil de la manicurista que ha iniciado sesión (el token solo lleva el id de usuario)
+const findMyProfile = (userId) => ManicuristProfile.findOne({ where: { user_id: userId } });
+
+// Busca un diseño SOLO si es de esa manicurista: si es de otra, se responde como si no existiera
+const findMyDesign = (id, profileId) => {
+  const designId = toPositiveInt(id, null);
+  return designId ? Design.findOne({ where: { id: designId, author_id: profileId } }) : null;
+};
+
+// Valida los campos del formulario. Con FormData todo llega como texto: hay que convertir y limpiar.
+const validateDesign = async (body) => {
+  const values = {
+    title: String(body.title || '').trim(),
+    style: body.style,
+    service_type_id: toPositiveInt(body.service_type_id, null),
+    color: String(body.color || '').trim(),
+    description: String(body.description || '').trim() || null,
+  };
+
+  const errors = {};
+  if (!values.title) errors.title = 'Ponle un título';
+  else if (values.title.length > 100) errors.title = 'Máximo 100 caracteres';
+  if (!Design.STYLES.includes(values.style)) errors.style = 'Elige un estilo';
+  if (!values.service_type_id || !(await ServiceType.findByPk(values.service_type_id))) {
+    errors.service_type_id = 'Elige un tipo de servicio';
+  }
+  if (!values.color) errors.color = 'Indica el color principal';
+  else if (values.color.length > 30) errors.color = 'Máximo 30 caracteres';
+
+  return { values, errors };
+};
+
+const formError = (res, errors) => res.status(400).json({ message: 'Revisa los datos del diseño', errors });
+
+// GET /api/designs/mine → los diseños de la manicurista, el más nuevo primero
+const listMyDesigns = async (req, res) => {
+  try {
+    const profile = await findMyProfile(req.user.id);
+    if (!profile) return res.status(404).json({ message: 'Tu cuenta no tiene perfil de manicurista' });
+
+    const designs = await Design.findAll({
+      where: { author_id: profile.id },
+      include: [{ model: ServiceType, as: 'type', attributes: ['id', 'name'] }],
+      order: [['id', 'DESC']],
+    });
+    res.json({ designs });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'No se pudieron cargar tus diseños' });
+  }
+};
+
+// POST /api/designs (multipart con "photo") → crea un diseño con su foto
+const createDesign = async (req, res) => {
+  let photoUrl = null;
+  try {
+    const profile = await findMyProfile(req.user.id);
+    if (!profile) return res.status(404).json({ message: 'Tu cuenta no tiene perfil de manicurista' });
+
+    const { values, errors } = await validateDesign(req.body);
+    if (!req.file) errors.photo = 'Sube una foto del diseño';
+    if (Object.keys(errors).length > 0) return formError(res, errors);
+
+    // Primero la foto (si falla, no se crea nada) y luego la fila con su URL
+    photoUrl = await uploadDesignPhoto(req.file, profile.id);
+    const design = await Design.create({ ...values, photo_url: photoUrl, author_id: profile.id });
+
+    res.status(201).json({ design });
+  } catch (err) {
+    // Si la foto se subió pero la fila no se guardó, se borra para no dejar archivos huérfanos
+    if (photoUrl) await deleteDesignPhoto(photoUrl);
+    console.error(err);
+    res.status(500).json({ message: 'No se pudo guardar el diseño' });
+  }
+};
+
+// PUT /api/designs/:id (multipart; "photo" opcional) → edita un diseño propio
+const updateDesign = async (req, res) => {
+  let newPhotoUrl = null;
+  try {
+    const profile = await findMyProfile(req.user.id);
+    const design = profile && (await findMyDesign(req.params.id, profile.id));
+    if (!design) return res.status(404).json({ message: 'No encontramos ese diseño' });
+
+    const { values, errors } = await validateDesign(req.body);
+    if (Object.keys(errors).length > 0) return formError(res, errors);
+
+    // Foto nueva: se sube, se guarda la URL y, cuando todo ha ido bien, se borra la antigua
+    const oldPhotoUrl = design.photo_url;
+    if (req.file) {
+      newPhotoUrl = await uploadDesignPhoto(req.file, profile.id);
+      values.photo_url = newPhotoUrl;
+    }
+
+    await design.update(values);
+    if (newPhotoUrl) await deleteDesignPhoto(oldPhotoUrl);
+
+    res.json({ design });
+  } catch (err) {
+    if (newPhotoUrl) await deleteDesignPhoto(newPhotoUrl);
+    console.error(err);
+    res.status(500).json({ message: 'No se pudo actualizar el diseño' });
+  }
+};
+
+// DELETE /api/designs/:id → borra un diseño propio y su foto.
+// Las citas que lo usaban se quedan sin diseño (SET NULL) y los favoritos se borran en cascada.
+const deleteDesign = async (req, res) => {
+  try {
+    const profile = await findMyProfile(req.user.id);
+    const design = profile && (await findMyDesign(req.params.id, profile.id));
+    if (!design) return res.status(404).json({ message: 'No encontramos ese diseño' });
+
+    const photoUrl = design.photo_url;
+    await design.destroy();
+    await deleteDesignPhoto(photoUrl);
+
+    res.status(204).end(); // 204 No Content: borrado, no hay nada que devolver
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'No se pudo borrar el diseño' });
+  }
+};
+
+module.exports = { listDesigns, getDesign, listMyDesigns, createDesign, updateDesign, deleteDesign };
