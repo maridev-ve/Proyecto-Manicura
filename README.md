@@ -23,9 +23,10 @@ Sunglow es una aplicación web *mobile-first* para reservar citas de manicura. L
 7. [API](#-api)
 8. [Estructura del proyecto](#-estructura-del-proyecto)
 9. [Cómo ejecutarlo en local](#-cómo-ejecutarlo-en-local)
-10. [Metodología de trabajo](#-metodología-de-trabajo)
-11. [Mejoras futuras](#-mejoras-futuras)
-12. [Autora](#-autora)
+10. [Tests](#-tests)
+11. [Metodología de trabajo](#-metodología-de-trabajo)
+12. [Mejoras futuras](#-mejoras-futuras)
+13. [Autora](#-autora)
 
 ---
 
@@ -88,13 +89,15 @@ Cada zona está **protegida por rol**: una clienta no puede entrar en la zona de
 **Frontend**
 - React (hooks: `useState`, `useEffect`, `useContext`, `useParams`)
 - React Router con rutas protegidas
-- [LIBRERÍA DE ESTILOS: Tailwind / MUI / Bootstrap]
+- Tailwind CSS
+- Tests unitarios con Vitest
 - Diseño *mobile-first* con media queries y HTML5 semántico
 
 **Backend**
 - Node.js + Express (API REST)
 - Autenticación con JWT y contraseñas cifradas
 - Validaciones con expresiones regulares (Regex)
+- Tests unitarios con Jest
 
 **Base de datos**
 - PostgreSQL alojado en Supabase
@@ -291,6 +294,24 @@ Proyecto-Manicura/
 | Manicurista | lucia@sunglow.dev | Sunglow123 |
 
 Hay más cuentas en `server/src/seeders/seed.js`. Todas tienen la misma contraseña.
+
+---
+
+## 🧪 Tests
+
+Las reglas de negocio están en funciones puras (sin base de datos ni Express), así que se prueban sin arrancar nada.
+
+```bash
+cd server && npm test   # Jest
+cd client && npm test   # Vitest
+```
+
+| Dónde | Qué se prueba |
+|---|---|
+| `server/tests/validators.test.js` | Regex de email, teléfono, contraseña, hora, Instagram y TikTok |
+| `server/tests/displayName.test.js` | Nombre comercial opcional: si no hay, se muestra el nombre de la manicurista |
+| `server/tests/appointmentRules.test.js` | Regla de las 24 h para cancelar, modalidades permitidas y fecha de hoy |
+| `client/src/utils/format.test.js` | Formato de fechas ("Mar 8 dic") y precios ("22,5 €") |
 
 ---
 
