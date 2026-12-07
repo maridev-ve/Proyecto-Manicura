@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
-/* Colores propios de Sunglow: Tailwind genera clases como border-granate o bg-rosa */
+/* Colores propios de Sunglow: Tailwind genera clases como border-maroon o bg-blush */
 @theme {
-  --color-granate: #a3164f;
-  --color-rosa: #f6d6dc;
+  --color-maroon: #a3164f;
+  --color-blush: #f6d6dc;
 }

@@ -1,5 +1,5 @@
 import { Outlet } from "react-router";
-import BarraInferior from "../BarraInferior";
+import BottomNav from "../BottomNav";
 
 const Layout = () => {
   return (
@@ -8,7 +8,7 @@ const Layout = () => {
       <main className="pb-24">
         <Outlet />
       </main>
-      <BarraInferior />
+      <BottomNav />
     </div>
   );
 };

@@ -2,19 +2,19 @@
 const jwt = require('jsonwebtoken');
 
 const { JWT_SECRET } = process.env;
-const CADUCIDAD = '7d';
+const EXPIRES_IN = '7d';
 
 // Sin secreto la API no puede firmar tokens: mejor fallar al arrancar que en el primer login
 if (!JWT_SECRET) {
   throw new Error('Falta JWT_SECRET en el .env');
 }
 
-// En el token va solo lo imprescindible (id y rol): el token se puede LEER sin el secreto,
+// En el token va solo lo imprescindible (id y role): el token se puede LEER sin el secreto,
 // solo no se puede FALSIFICAR. Por eso nunca se meten datos sensibles.
-const firmarToken = (usuario) =>
-  jwt.sign({ id: usuario.id, rol: usuario.rol }, JWT_SECRET, { expiresIn: CADUCIDAD });
+const signToken = (user) =>
+  jwt.sign({ id: user.id, role: user.role }, JWT_SECRET, { expiresIn: EXPIRES_IN });
 
-// Devuelve el contenido ({ id, rol, iat, exp }) o lanza un error si está caducado o manipulado
-const verificarToken = (token) => jwt.verify(token, JWT_SECRET);
+// Devuelve el contenido ({ id, role, iat, exp }) o lanza un error si está caducado o manipulado
+const verifyToken = (token) => jwt.verify(token, JWT_SECRET);
 
-module.exports = { firmarToken, verificarToken };
+module.exports = { signToken, verifyToken };

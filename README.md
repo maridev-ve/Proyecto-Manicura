@@ -116,16 +116,18 @@ Cada zona está **protegida por rol**: una clienta no puede entrar en la zona de
 
 La base de datos tiene **8 tablas**, y la **Cita** es el centro: une a la clienta, la manicurista, el servicio y el diseño que la inspiró.
 
-| Tabla | Qué guarda |
-|---|---|
-| **Usuario** | Todas las personas registradas, con su rol (clienta o manicurista) |
-| **PerfilManicurista** | Datos profesionales: bio, dirección, ciudad, modalidad, suplemento a domicilio y redes sociales |
-| **HorarioDisponible** | Franjas de trabajo de cada manicurista por día de la semana |
-| **TipoServicio** | Catálogo común: gel, semipermanente, acrílico, nail art… |
-| **Servicio** | Lo que ofrece cada manicurista, con su precio y duración |
-| **Diseño** | Fotos de la galería, con su autora, tipo, estilo y color |
-| **Favorito** | Diseños guardados por cada clienta |
-| **Cita** | Las reservas: quién, con quién, qué servicio, qué diseño, cuándo, dónde y en qué estado |
+Los nombres del código (modelos, tablas, columnas y rutas de la API) están en inglés; los valores guardados (roles, estados, estilos) y los textos de la app, en español.
+
+| Tabla | En el código | Qué guarda |
+|---|---|---|
+| **Usuario** | `User` · `users` | Todas las personas registradas, con su rol (clienta o manicurista) |
+| **PerfilManicurista** | `ManicuristProfile` · `manicurist_profiles` | Datos profesionales: bio, dirección, ciudad, modalidad, suplemento a domicilio y redes sociales |
+| **HorarioDisponible** | `AvailableSlot` · `available_slots` | Franjas de trabajo de cada manicurista por día de la semana |
+| **TipoServicio** | `ServiceType` · `service_types` | Catálogo común: gel, semipermanente, acrílico, nail art… |
+| **Servicio** | `Service` · `services` | Lo que ofrece cada manicurista, con su precio y duración |
+| **Diseño** | `Design` · `designs` | Fotos de la galería, con su autora, tipo, estilo y color |
+| **Favorito** | `Favorite` · `favorites` | Diseños guardados por cada clienta |
+| **Cita** | `Appointment` · `appointments` | Las reservas: quién, con quién, qué servicio, qué diseño, cuándo, dónde y en qué estado |
 
 ### Relaciones
 
@@ -147,7 +149,7 @@ La base de datos tiene **8 tablas**, y la **Cita** es el centro: une a la client
 
 - **La cita tiene su propio `id`, no la hora como clave.** La hora se repite cada día y entre manicuristas. La regla de "una cita a la vez" se valida aparte.
 - **El diseño va separado de quién lo hace.** Una clienta puede querer el diseño de una manicurista y hacérselo con otra.
-- **`TipoServicio` conecta diseños y servicios.** Así se sabe qué manicuristas pueden hacer cada diseño.
+- **`ServiceType` (TipoServicio) conecta diseños y servicios.** Así se sabe qué manicuristas pueden hacer cada diseño.
 
 ---
 
@@ -169,40 +171,41 @@ Todas las rutas empiezan por `/api`. Las marcadas con 🔒 necesitan token JWT, 
 |---|---|---|
 | POST | `/auth/register` | Registrar usuario |
 | POST | `/auth/login` | Iniciar sesión y obtener token |
+| GET | `/auth/me` 🔒 | Recuperar la sesión a partir del token |
 
 ### Galería y manicuristas
 | Método | Ruta | Descripción |
 |---|---|---|
-| GET | `/disenos` | Listar diseños con filtros y paginación |
-| GET | `/disenos/:id` | Ver un diseño |
-| GET | `/manicuristas` | Listar manicuristas (filtrable por tipo de servicio) |
-| GET | `/manicuristas/:id` | Perfil público con servicios y diseños |
-| GET | `/manicuristas/:id/huecos` | Horas libres para un día |
-| GET | `/tipos-servicio` | Catálogo de tipos para los filtros |
+| GET | `/designs` | Listar diseños con filtro por estilo (`?style=`) y paginación (`?page=&limit=`) |
+| GET | `/designs/:id` | Ver un diseño |
+| GET | `/manicurists` | Listar manicuristas (filtrable por tipo de servicio) |
+| GET | `/manicurists/:id` | Perfil público con servicios y diseños |
+| GET | `/manicurists/:id/slots` | Horas libres para un día |
+| GET | `/service-types` | Catálogo de tipos para los filtros |
 
 ### Citas
 | Método | Ruta | Descripción |
 |---|---|---|
-| POST | `/citas` 🔒 | Reservar una cita |
-| GET | `/citas/mias` 🔒 | Citas de la clienta |
-| PUT | `/citas/:id/cancelar` 🔒 | Cancelar (regla de 24 h) |
-| GET | `/citas/agenda` 🔒💼 | Agenda de la manicurista |
-| PUT | `/citas/:id/estado` 🔒💼 | Confirmar, completar o marcar como no asistida |
+| POST | `/appointments` 🔒 | Reservar una cita |
+| GET | `/appointments/mine` 🔒 | Citas de la clienta |
+| PUT | `/appointments/:id/cancel` 🔒 | Cancelar (regla de 24 h) |
+| GET | `/appointments/schedule` 🔒💼 | Agenda de la manicurista |
+| PUT | `/appointments/:id/status` 🔒💼 | Confirmar, completar o marcar como no asistida |
 
 ### Gestión de la manicurista
 | Método | Ruta | Descripción |
 |---|---|---|
-| GET · POST · PUT · DELETE | `/servicios` 🔒💼 | CRUD de servicios |
-| GET · POST · PUT · DELETE | `/disenos` 🔒💼 | CRUD de diseños propios |
-| GET · PUT | `/horario` 🔒💼 | Ver y actualizar el horario |
-| PUT | `/perfil` 🔒💼 | Editar el perfil |
+| GET · POST · PUT · DELETE | `/services` 🔒💼 | CRUD de servicios |
+| GET · POST · PUT · DELETE | `/designs` 🔒💼 | CRUD de diseños propios |
+| GET · PUT | `/availability` 🔒💼 | Ver y actualizar el horario |
+| PUT | `/profile` 🔒💼 | Editar el perfil |
 
 ### Favoritos
 | Método | Ruta | Descripción |
 |---|---|---|
-| GET | `/favoritos` 🔒 | Ver favoritos |
-| POST | `/favoritos/:disenoId` 🔒 | Añadir a favoritos |
-| DELETE | `/favoritos/:disenoId` 🔒 | Quitar de favoritos |
+| GET | `/favorites` 🔒 | Ver favoritos |
+| POST | `/favorites/:designId` 🔒 | Añadir a favoritos |
+| DELETE | `/favorites/:designId` 🔒 | Quitar de favoritos |
 
 ---
 

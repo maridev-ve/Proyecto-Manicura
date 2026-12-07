@@ -1,7 +1,7 @@
 require('dotenv').config({ quiet: true });
 const express = require('express');
 const { sequelize } = require('./models');
-const disenosRouter = require('./routes/disenos.routes');
+const designsRouter = require('./routes/designs.routes');
 const authRouter = require('./routes/auth.routes');
 
 const app = express();
@@ -15,12 +15,12 @@ app.get('/api/health', async (req, res) => {
     await sequelize.authenticate();
     res.json({ api: 'ok', db: 'ok' });
   } catch (err) {
-    res.status(503).json({ api: 'ok', db: 'error', mensaje: err.message });
+    res.status(503).json({ api: 'ok', db: 'error', message: err.message });
   }
 });
 
 // Rutas de la API: cada router añade sus rutas debajo de su prefijo
-app.use('/api/disenos', disenosRouter);
+app.use('/api/designs', designsRouter);
 app.use('/api/auth', authRouter);
 
 app.listen(PORT, () => {
