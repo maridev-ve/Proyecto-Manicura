@@ -9,7 +9,7 @@ const DesignCard = ({ design }) => {
         src={design.photo_url}
         alt={design.title}
         loading="lazy"
-        className="w-full rounded-3xl bg-gray-100"
+        className="w-full rounded-3xl"
       />
       <p className="mt-2 px-2 text-sm text-gray-600">{design.title}</p>
     </Link>

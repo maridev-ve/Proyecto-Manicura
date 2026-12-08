@@ -142,7 +142,7 @@ const BookAppointment = () => {
 
       <h2 className="mt-6 mb-3 font-semibold">Diseño de referencia</h2>
       <div className="flex items-center gap-4 rounded-3xl border-2 border-gray-900 p-3">
-        <img src={design.photo_url} alt="" className="size-16 rounded-2xl bg-blush object-cover" />
+        <img src={design.photo_url} alt="" className="size-16 rounded-2xl object-cover" />
         <span className="text-lg">{design.title}</span>
       </div>
 

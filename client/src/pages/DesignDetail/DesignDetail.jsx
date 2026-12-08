@@ -53,8 +53,9 @@ const DesignDetail = () => {
         <img
           src={design.photo_url}
           alt={design.title}
-          // Sin molde fijo: la foto se ve entera con su forma real (si es muy alta, se limita a la pantalla)
-          className="max-h-[75vh] w-full rounded-3xl bg-blush object-contain"
+          // Sin molde ni fondo: la imagen mide lo que la foto (w-auto + max-w-full), así no quedan huecos
+          // a los lados. Si es muy alta, se limita al 75 % de la pantalla y se centra (mx-auto)
+          className="mx-auto block h-auto max-h-[75vh] w-auto max-w-full rounded-3xl"
         />
         <button
           type="button"

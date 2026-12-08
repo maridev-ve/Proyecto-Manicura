@@ -133,9 +133,9 @@ const AppointmentCard = ({ appointment, canCancel, token, onCancelled }) => {
     <article className="rounded-3xl bg-gray-100 p-4">
       <div className="flex gap-4">
         {design ? (
-          <img src={design.photo_url} alt="" className="size-24 shrink-0 rounded-2xl bg-blush object-cover" />
+          <img src={design.photo_url} alt="" className="size-24 shrink-0 rounded-2xl object-cover" />
         ) : (
-          <div className="size-24 shrink-0 rounded-2xl bg-blush" />
+          <div className="size-24 shrink-0 rounded-2xl bg-gray-100" />
         )}
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">

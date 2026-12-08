@@ -205,7 +205,7 @@ const DesignsSection = ({ designs, setDesigns, token }) => {
                     src={design.photo_url}
                     alt={design.title}
                     loading="lazy"
-                    className="w-full rounded-3xl bg-blush"
+                    className="w-full rounded-3xl"
                   />
                 </Link>
                 {organizing && (

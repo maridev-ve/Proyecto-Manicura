@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { getDesigns, getManicurists } from "../../services/api";
 import DesignCard from "../../components/DesignCard";
@@ -60,6 +60,8 @@ const Search = () => {
 const Hero = ({ searchBox }) => {
   const [slides, setSlides] = useState([]);
   const [current, setCurrent] = useState(0);
+  // useRef: acceso directo a la tira de fotos para moverla con scrollTo y leer por dónde va
+  const trackRef = useRef(null);
 
   useEffect(() => {
     let ignore = false;
@@ -67,43 +69,61 @@ const Hero = ({ searchBox }) => {
       .then((data) => {
         if (!ignore) setSlides(data.designs);
       })
-      .catch(() => {}); // si falla, se queda el fondo rosa con el buscador: la página sigue siendo usable
+      .catch(() => {}); // si falla, queda solo el buscador: la página sigue siendo usable
     return () => {
       ignore = true;
     };
   }, []);
 
-  // Pasa solo: un intervalo que avanza una diapositiva. El cleanup lo para al salir de la página
-  // (si no, seguiría corriendo en segundo plano). Depende de "current" para que, al tocar un punto,
-  // el contador vuelva a empezar y no salte enseguida
+  // Las fotos van en fila dentro de una caja con scroll horizontal y "scroll-snap": el navegador
+  // ya sabe deslizar con el dedo (o con el trackpad) y el snap hace que siempre pare en una foto entera.
+  // Al deslizar, se calcula qué foto se ve dividiendo lo desplazado entre el ancho de una foto
+  const handleScroll = () => {
+    const track = trackRef.current;
+    setCurrent(Math.round(track.scrollLeft / track.clientWidth));
+  };
+
+  const goTo = (index) => {
+    const track = trackRef.current;
+    track.scrollTo({ left: index * track.clientWidth, behavior: "smooth" });
+  };
+
+  // Pasa solo: cada 4 s se desplaza a la siguiente (y de la última vuelve a la primera).
+  // Depende de "current": si la usuaria desliza a mano, el contador vuelve a empezar y no salta enseguida.
+  // El cleanup para el intervalo al salir de la página o antes de crear el siguiente
   useEffect(() => {
     if (slides.length < 2) return;
-    const timer = setInterval(() => setCurrent((i) => (i + 1) % slides.length), SLIDE_MS);
+    const timer = setInterval(() => {
+      const track = trackRef.current;
+      const next = (Math.round(track.scrollLeft / track.clientWidth) + 1) % slides.length;
+      track.scrollTo({ left: next * track.clientWidth, behavior: "smooth" });
+    }, SLIDE_MS);
     return () => clearInterval(timer);
   }, [slides.length, current]);
 
   return (
-    <div className="relative h-[62vh] max-h-[560px] min-h-[380px] overflow-hidden bg-blush">
-      {/* Todas las fotos apiladas; solo la actual es visible (opacity) → transición suave entre ellas */}
-      {slides.map((design, i) => (
-        <Link
-          key={design.id}
-          to={`/diseno/${design.id}`}
-          aria-hidden={i !== current}
-          tabIndex={i === current ? 0 : -1}
-          className={`absolute inset-0 transition-opacity duration-700 ${
-            i === current ? "opacity-100" : "pointer-events-none opacity-0"
-          }`}
-        >
-          {/* Aquí sí se recorta (object-cover): es una portada y tiene que llenar el hueco */}
-          <img src={design.photo_url} alt={design.title} className="size-full object-cover" />
-          {/* Texto sin caja: blanco con sombra para que se lea sobre cualquier foto */}
-          <div className="absolute inset-x-0 bottom-12 px-6 text-center text-white text-shadow-lg/40">
-            <p className="text-lg font-medium">{STYLE_LABELS[design.style] || design.style}</p>
-            <p className="mt-1 text-3xl leading-tight font-bold">{design.title}</p>
-          </div>
-        </Link>
-      ))}
+    <div className="relative h-[62vh] max-h-[560px] min-h-[380px]">
+      <div
+        ref={trackRef}
+        onScroll={handleScroll}
+        className="flex size-full snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]"
+      >
+        {slides.map((design) => (
+          <Link
+            key={design.id}
+            to={`/diseno/${design.id}`}
+            className="relative size-full shrink-0 snap-center"
+          >
+            {/* Aquí sí se recorta (object-cover): es una portada y tiene que llenar el hueco */}
+            <img src={design.photo_url} alt={design.title} className="size-full object-cover" />
+            {/* Texto sin caja: blanco con sombra para que se lea sobre cualquier foto */}
+            <div className="absolute inset-x-0 bottom-12 px-6 text-center text-white text-shadow-lg/40">
+              <p className="text-lg font-medium">{STYLE_LABELS[design.style] || design.style}</p>
+              <p className="mt-1 text-3xl leading-tight font-bold">{design.title}</p>
+            </div>
+          </Link>
+        ))}
+      </div>
 
       <div className="absolute inset-x-4 top-4 z-10">{searchBox}</div>
 
@@ -113,7 +133,7 @@ const Hero = ({ searchBox }) => {
             <button
               key={design.id}
               type="button"
-              onClick={() => setCurrent(i)}
+              onClick={() => goTo(i)}
               aria-label={`Ver diseño ${i + 1}`}
               aria-current={i === current}
               className={`size-2.5 rounded-full shadow ${i === current ? "bg-white" : "bg-white/50"}`}
@@ -175,7 +195,7 @@ const Collections = () => {
                   src={design.photo_url}
                   alt={design.title}
                   loading="lazy"
-                  className="aspect-[3/4] w-full bg-blush object-cover"
+                  className="aspect-[3/4] w-full object-cover"
                 />
               </Link>
             ))}
