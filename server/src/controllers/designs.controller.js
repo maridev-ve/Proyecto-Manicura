@@ -1,5 +1,6 @@
 // Diseños de la galería (/api/designs): lista con filtros y detalle de uno
 const { Op } = require('sequelize');
+const { toSearchWords, matchAllWords } = require('../utils/search');
 const { Design, ManicuristProfile, Service, ServiceType, User } = require('../models');
 const { getDisplayName } = require('../utils/displayName');
 const { uploadDesignPhoto, deleteDesignPhoto } = require('../config/storage');
@@ -13,12 +14,34 @@ const toPositiveInt = (value, fallback) => {
   return Number.isInteger(number) && number > 0 ? number : fallback;
 };
 
+// Nombres de los estilos tal y como los escribiría una clienta ("nail art", no "nail_art")
+const STYLE_NAMES = { francesa: 'francesa', minimal: 'minimal', nail_art: 'nail art', baby_boomer: 'baby boomer' };
+
+// Columnas donde busca el buscador: del diseño, de su tipo de servicio y de su autora.
+// "author->user" es la usuaria de la autora (Sequelize nombra así las relaciones anidadas)
+const SEARCH_COLUMNS = [
+  'Design.title',
+  'Design.color',
+  'Design.description',
+  'type.name',
+  'author.business_name',
+  'author.city',
+  'author->user.name',
+];
+
+// El estilo es un ENUM (francesa, nail_art…): no se busca como texto en la BBDD, sino que se mira
+// aquí qué estilos encajan con la palabra ("nail" o "art" → nail_art) y se filtra por esos
+const styleMatches = (word) => {
+  const styles = Object.keys(STYLE_NAMES).filter((style) => STYLE_NAMES[style].includes(word));
+  return styles.length ? [{ style: { [Op.in]: styles } }] : [];
+};
+
 const listDesigns = async (req, res) => {
   try {
     // 1. Leer la query: /api/designs?style=francesa&q=rojo&page=2&limit=10
     const { style } = req.query;
-    // Texto del buscador: sin espacios a los lados y con tope, para no mandar a Postgres textos enormes
-    const q = String(req.query.q || '').trim().slice(0, 50);
+    // Texto del buscador → palabras en minúsculas y sin tildes ("Francesa NUDE" → ['francesa', 'nude'])
+    const words = toSearchWords(req.query.q);
     const page = toPositiveInt(req.query.page, 1);
     const limit = Math.min(toPositiveInt(req.query.limit, DEFAULT_LIMIT), MAX_LIMIT);
 
@@ -30,18 +53,10 @@ const listDesigns = async (req, res) => {
     }
 
     // 3. Filtros: estilo (si llega) y texto (si llega). Se pueden combinar.
+    // Con texto, cada palabra tiene que aparecer en el diseño, su tipo de servicio, su estilo o su autora
     const where = {};
     if (style) where.style = style;
-    if (q) {
-      // iLike = LIKE sin distinguir mayúsculas ("Rojo" encuentra "rojo"). Los % significan "lo que sea
-      // antes y después". Busca en título, color o descripción: basta con que coincida uno (Op.or)
-      const pattern = `%${q}%`;
-      where[Op.or] = [
-        { title: { [Op.iLike]: pattern } },
-        { color: { [Op.iLike]: pattern } },
-        { description: { [Op.iLike]: pattern } },
-      ];
-    }
+    if (words.length) Object.assign(where, matchAllWords(words, SEARCH_COLUMNS, styleMatches));
 
     // 4. Cuántos diseños hay que saltarse para llegar a esta página
     const offset = (page - 1) * limit;
@@ -49,6 +64,20 @@ const listDesigns = async (req, res) => {
     // 5. Una consulta que trae las filas de esta página y otra que cuenta el total
     const { count, rows } = await Design.findAndCountAll({
       where,
+      // Se unen el tipo y la autora para poder BUSCAR en sus columnas, pero sin devolver sus datos
+      // (attributes: []): la respuesta de la galería sigue igual que antes
+      include: [
+        { model: ServiceType, as: 'type', attributes: [] },
+        {
+          model: ManicuristProfile,
+          as: 'author',
+          attributes: [],
+          include: [{ model: User, as: 'user', attributes: [] }],
+        },
+      ],
+      // subQuery: false → una sola consulta con los JOIN. Si no, Sequelize mete el LIMIT en una
+      // subconsulta que no "ve" las tablas unidas y fallarían las condiciones sobre la autora
+      subQuery: false,
       limit,
       offset,
       order: [['id', 'DESC']], // los más nuevos primero (el modelo no tiene createdAt)

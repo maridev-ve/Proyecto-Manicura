@@ -91,6 +91,8 @@ export const getMyProfile = (token) => request("/manicurists/me", { token }); //
 
 // --- Manicuristas (públicas) ---
 
-export const getManicurists = () => request("/manicurists"); // { manicurists } con sus últimos diseños
+// Sin q: todas las que tienen diseños (colecciones de Buscar). Con q: las que coinciden con el texto
+export const getManicurists = (q) =>
+  request(q ? `/manicurists?${new URLSearchParams({ q })}` : "/manicurists"); // { manicurists } con sus últimos diseños
 
 export const getManicurist = (id) => request(`/manicurists/${id}`); // { manicurist } con todos sus diseños

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { getDesigns, getManicurists } from "../../services/api";
 import DesignCard from "../../components/DesignCard";
+import ProfileAvatar from "../../components/ProfileAvatar";
 import { STYLE_LABELS } from "../../utils/format";
 
 const SLIDES = 5; // diseños en el carrusel
@@ -209,6 +210,7 @@ const Collections = () => {
 // ---------- Resultados de búsqueda ----------
 
 const Results = ({ q, onClear }) => {
+  const [manicurists, setManicurists] = useState([]);
   const [designs, setDesigns] = useState([]);
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
@@ -218,9 +220,11 @@ const Results = ({ q, onClear }) => {
 
   useEffect(() => {
     let ignore = false;
-    getDesigns({ q })
-      .then((data) => {
+    // Las dos búsquedas a la vez: manicuristas (por nombre, ciudad, bio) y diseños
+    Promise.all([getManicurists(q), getDesigns({ q })])
+      .then(([manicuristsData, data]) => {
         if (ignore) return;
+        setManicurists(manicuristsData.manicurists);
         setDesigns(data.designs);
         setTotal(data.total);
         setTotalPages(data.totalPages);
@@ -260,16 +264,37 @@ const Results = ({ q, onClear }) => {
 
       {error && <p className="mb-4 text-center text-maroon">{error}</p>}
 
-      {!loading && !error && designs.length === 0 && (
+      {!loading && !error && designs.length === 0 && manicurists.length === 0 && (
         <p className="py-8 text-center text-gray-500">
-          No hay diseños que coincidan. Prueba con un color o un estilo, como «rojo» o «francesa».
+          No encontramos nada. Prueba con un color, un estilo, un tipo de servicio, una ciudad o el nombre
+          de una manicurista: «rojo», «francesa», «gel», «Madrid»…
         </p>
       )}
 
+      {manicurists.length > 0 && (
+        <>
+          <h2 className="mb-3 text-lg font-bold">Manicuristas</h2>
+          {/* Fila con scroll horizontal, por si coinciden muchas */}
+          <div className="-mx-4 mb-6 flex gap-4 overflow-x-auto px-4 pb-1">
+            {manicurists.map((manicurist) => (
+              <Link
+                key={manicurist.id}
+                to={`/manicurista/${manicurist.id}`}
+                className="flex w-24 shrink-0 flex-col items-center text-center"
+              >
+                <ProfileAvatar profile={manicurist} size="size-20" />
+                <span className="mt-2 line-clamp-2 text-sm font-semibold">{manicurist.display_name}</span>
+                {manicurist.city && <span className="text-xs text-gray-500">{manicurist.city}</span>}
+              </Link>
+            ))}
+          </div>
+        </>
+      )}
+
       {designs.length > 0 && (
-        <p className="mb-3 text-sm text-gray-500">
-          {total} {total === 1 ? "diseño" : "diseños"}
-        </p>
+        <h2 className="mb-3 text-lg font-bold">
+          Diseños <span className="font-normal text-gray-500">· {total}</span>
+        </h2>
       )}
 
       <div className="columns-2 gap-4">

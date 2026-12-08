@@ -3,6 +3,7 @@ const express = require('express');
 const { Design, ManicuristProfile, ServiceType, User } = require('../models');
 const { requireAuth, requireRole } = require('../middlewares/auth');
 const { getDisplayName } = require('../utils/displayName');
+const { toSearchWords, matchAllWords } = require('../utils/search');
 
 const router = express.Router();
 
@@ -18,16 +19,23 @@ const toPublic = (profile) => {
   return { ...data, display_name: getDisplayName({ ...data, user }) };
 };
 
-// GET /api/manicurists (pública) → una colección por manicurista para la página Buscar:
-// sus datos básicos y sus últimos diseños
+// Columnas del perfil donde busca el buscador (nombre comercial, ciudad, bio y nombre de la usuaria)
+const SEARCH_COLUMNS = ['ManicuristProfile.business_name', 'ManicuristProfile.city', 'ManicuristProfile.bio', 'user.name'];
+
+// GET /api/manicurists?q= (pública) → una colección por manicurista para la página Buscar:
+// sus datos básicos y sus últimos diseños. Con ?q=, solo las que coinciden con el texto
 router.get('/', async (req, res) => {
   try {
+    const words = toSearchWords(req.query.q);
+
     const profiles = await ManicuristProfile.findAll({
       attributes: ['id', 'business_name', 'photo_url', 'city'],
+      where: words.length ? matchAllWords(words, SEARCH_COLUMNS) : {},
       include: [
         { model: User, as: 'user', attributes: ['name'] },
-        // required: true → solo las manicuristas que tienen al menos un diseño (INNER JOIN)
-        { model: Design, as: 'designs', attributes: DESIGN_FIELDS, required: true },
+        // Sin búsqueda, required: true → solo las que tienen algún diseño (las colecciones no salen vacías).
+        // Buscando, también salen las que aún no han subido nada: puede que la clienta busque su nombre
+        { model: Design, as: 'designs', attributes: DESIGN_FIELDS, required: !words.length },
       ],
       order: [
         ['id', 'ASC'],
