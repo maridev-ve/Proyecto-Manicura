@@ -54,6 +54,7 @@ Para la manicurista, la galería es su **escaparate**: cuantos más trabajos sub
 |---|---|
 | Registro e inicio de sesión | Con validación de email, teléfono y contraseña |
 | Galería de diseños | Filtros por tipo, estilo y color, ordenación y paginación |
+| Buscar | Carrusel de novedades, colecciones por manicurista y buscador por diseño, color, estilo, tipo de servicio, manicurista o ciudad (sin importar mayúsculas ni tildes) |
 | Detalle del diseño | Quién lo hizo y qué otras manicuristas pueden hacerlo |
 | Perfil de la manicurista | Servicios, precios, modalidad (local o domicilio), redes sociales y sus diseños |
 | Reservar cita | Servicio, día, hora libre, local o domicilio y foto de referencia opcional |
@@ -184,12 +185,12 @@ Todas las rutas empiezan por `/api`. Las marcadas con 🔒 necesitan token JWT, 
 ### Galería y manicuristas
 | Método | Ruta | Descripción |
 |---|---|---|
-| GET | `/designs` ✅ | Listar diseños con filtro por estilo (`?style=`) y paginación (`?page=&limit=`) |
+| GET | `/designs` ✅ | Listar diseños con filtro por estilo (`?style=`), búsqueda de texto (`?q=`) y paginación (`?page=&limit=`) |
 | GET | `/designs/:id` ✅ | Ver un diseño con su autora y sus servicios |
-| GET | `/manicurists` | Listar manicuristas (filtrable por tipo de servicio) |
-| GET | `/manicurists/:id` | Perfil público con servicios y diseños |
+| GET | `/manicurists` ✅ | Colecciones de Buscar: cada manicurista con sus últimos diseños. Con `?q=`, las que coinciden |
+| GET | `/manicurists/:id` ✅ | Perfil público (sin email ni teléfono) con sus diseños |
 | GET | `/manicurists/:id/slots` | Horas libres para un día |
-| GET | `/service-types` | Catálogo de tipos para los filtros |
+| GET | `/service-types` ✅ | Catálogo de tipos de servicio (formulario de diseños) |
 
 ### Citas
 | Método | Ruta | Descripción |
@@ -312,6 +313,7 @@ cd client && npm test   # Vitest
 | `server/tests/validators.test.js` | Regex de email, teléfono, contraseña, hora, Instagram y TikTok |
 | `server/tests/displayName.test.js` | Nombre comercial opcional: si no hay, se muestra el nombre de la manicurista |
 | `server/tests/appointmentRules.test.js` | Regla de las 24 h para cancelar, modalidades permitidas y fecha de hoy |
+| `server/tests/search.test.js` | Texto del buscador: minúsculas, sin tildes (conserva la ñ), varias palabras |
 | `client/src/utils/format.test.js` | Formato de fechas ("Mar 8 dic") y precios ("22,5 €") |
 
 ---

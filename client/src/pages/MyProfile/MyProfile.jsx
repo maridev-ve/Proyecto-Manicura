@@ -9,16 +9,11 @@ import {
 } from "../../services/api";
 import { useAuth } from "../../hooks/useAuth";
 import StatusBadge from "../../components/StatusBadge";
-import { dayLabel, isThisWeek, shortName, todayString } from "../../utils/format";
+import ProfileAvatar from "../../components/ProfileAvatar";
+import { dayLabel, getHandle, isThisWeek, shortName, todayString } from "../../utils/format";
 
 // Nombres cortos de los tipos de servicio para la cuadrícula, como en la captura ("Semi")
 const SHORT_TYPES = { Semipermanente: "Semi", "Manicura rusa": "Rusa" };
-
-// "@usuario": el de Instagram si lo tiene; si no, la parte del email antes de la @
-const getHandle = (profile) => {
-  const fromInstagram = profile.instagram_url?.match(/instagram\.com\/([^/?]+)/)?.[1];
-  return fromInstagram || profile.user?.email.split("@")[0] || "";
-};
 
 // /perfil (solo manicuristas) → su perfil con dos pestañas: Diseños y Citas.
 // La pestaña va en la URL (?tab=citas): así el icono del calendario de la barra abre directamente las citas
@@ -83,7 +78,7 @@ const MyProfile = () => {
           </div>
 
           <div className="mt-6 flex flex-col items-center text-center">
-            <Avatar profile={profile} size="size-28" />
+            <ProfileAvatar profile={profile} size="size-28" />
             <h1 className="mt-4 text-4xl font-bold">{profile.display_name}</h1>
             <p className="mt-2 font-medium">Manicurista · Citas con reserva previa</p>
             <p className="mt-1 text-gray-500">
@@ -116,7 +111,7 @@ const MyProfile = () => {
       ) : (
         // Cabecera compacta (captura "perfil-manicurista": panel de citas)
         <header className="flex items-center gap-4 px-4">
-          <Avatar profile={profile} size="size-16" />
+          <ProfileAvatar profile={profile} size="size-16" />
           <div className="min-w-0 flex-1">
             <h1 className="truncate text-2xl font-bold">{profile.display_name}</h1>
             <p className="truncate text-gray-500">@{handle} · Panel de citas</p>
@@ -210,7 +205,7 @@ const DesignsSection = ({ designs, setDesigns, token }) => {
                     src={design.photo_url}
                     alt={design.title}
                     loading="lazy"
-                    className="w-full rounded-3xl bg-blush"
+                    className="w-full rounded-3xl"
                   />
                 </Link>
                 {organizing && (
@@ -400,19 +395,6 @@ const TabButton = ({ active, onClick, children }) => (
   </button>
 );
 
-// Foto de perfil con el aro granate; si no hay foto, el icono del esmalte sobre rosa
-const Avatar = ({ profile, size }) => (
-  <span className={`${size} shrink-0 overflow-hidden rounded-full border-4 border-maroon bg-blush p-1`}>
-    {profile.photo_url ? (
-      <img src={profile.photo_url} alt="" className="size-full rounded-full object-cover" />
-    ) : (
-      <span className="flex size-full items-center justify-center rounded-full text-maroon">
-        <PolishIcon />
-      </span>
-    )}
-  </span>
-);
-
 // Engranaje con el menú de cuenta (de momento solo "Cerrar sesión")
 const SettingsMenu = () => {
   const { logout } = useAuth();
@@ -473,15 +455,6 @@ const GearIcon = () => (
   <Svg className="size-7">
     <circle cx="12" cy="12" r="3" />
     <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
-  </Svg>
-);
-
-// Frasco de esmalte (el icono de la captura cuando no hay foto)
-const PolishIcon = () => (
-  <Svg className="size-1/2">
-    <rect x="10" y="2" width="4" height="5" rx="1" />
-    <path d="M8 10a2 2 0 0 1 2-3h4a2 2 0 0 1 2 3v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2z" />
-    <path d="M8 14h8" />
   </Svg>
 );
 

@@ -67,3 +67,16 @@ export const isThisWeek = (date) => {
   const day = new Date(`${date}T00:00`);
   return day >= monday && day < nextMonday;
 };
+
+// "@usuario": el de Instagram si lo tiene; si no, la parte del email antes de la @ (solo en el perfil propio)
+export const getHandle = (profile) => {
+  const fromInstagram = profile.instagram_url?.match(/instagram\.com\/([^/?]+)/)?.[1];
+  return fromInstagram || profile.user?.email?.split("@")[0] || "";
+};
+
+// Modalidad del perfil de la manicurista (incluye "ambas", que en la cita no existe)
+export const PROFILE_MODE_LABELS = {
+  local: "En salón",
+  domicilio: "A domicilio",
+  ambas: "En salón y a domicilio",
+};

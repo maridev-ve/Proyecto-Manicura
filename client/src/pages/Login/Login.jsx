@@ -197,10 +197,10 @@ const PhotoStrip = () => {
             key={photos[i].id}
             src={photos[i].photo_url}
             alt=""
-            className={`aspect-[2/3] w-full rounded-3xl bg-blush object-cover ${offset}`}
+            className={`aspect-[2/3] w-full rounded-3xl object-cover ${offset}`}
           />
         ) : (
-          <div key={i} className={`aspect-[2/3] rounded-3xl bg-blush ${offset}`} />
+          <div key={i} className={`aspect-[2/3] rounded-3xl ${offset}`} />
         )
       )}
     </div>
