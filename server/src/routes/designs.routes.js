@@ -14,7 +14,7 @@ const { uploadPhoto } = require('../middlewares/upload');
 const router = express.Router();
 const onlyManicurist = [requireAuth, requireRole('manicurista')];
 
-// GET /api/designs?style=&page=&limit= → pública, sin login
+// GET /api/designs?style=&q=&page=&limit= → pública, sin login (q = texto del buscador)
 router.get('/', listDesigns);
 
 // OJO con el orden: '/mine' tiene que ir ANTES que '/:id'; si no, Express entendería "mine" como un id

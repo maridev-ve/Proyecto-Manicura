@@ -32,11 +32,12 @@ const request = async (path, { method = "GET", body, token } = {}) => {
 
 // --- Diseños ---
 
-// Pide una página de diseños, opcionalmente filtrada por estilo
-export const getDesigns = ({ style, page = 1, limit = 10 } = {}) => {
-  // URLSearchParams arma "?style=francesa&page=2" y escapa los valores
+// Pide una página de diseños, opcionalmente filtrada por estilo y/o por texto (q)
+export const getDesigns = ({ style, q, page = 1, limit = 10 } = {}) => {
+  // URLSearchParams arma "?style=francesa&q=rojo&page=2" y escapa los valores (espacios, tildes…)
   const params = new URLSearchParams({ page, limit });
   if (style) params.set("style", style);
+  if (q) params.set("q", q);
   return request(`/designs?${params}`); // { designs, total, page, totalPages }
 };
 
@@ -87,3 +88,9 @@ export const updateDesign = (token, id, formData) =>
 export const deleteDesign = (token, id) => request(`/designs/${id}`, { method: "DELETE", token });
 
 export const getMyProfile = (token) => request("/manicurists/me", { token }); // { profile }
+
+// --- Manicuristas (públicas) ---
+
+export const getManicurists = () => request("/manicurists"); // { manicurists } con sus últimos diseños
+
+export const getManicurist = (id) => request(`/manicurists/${id}`); // { manicurist } con todos sus diseños

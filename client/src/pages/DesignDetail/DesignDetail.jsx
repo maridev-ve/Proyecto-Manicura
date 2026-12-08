@@ -86,7 +86,11 @@ const DesignDetail = () => {
 
       {design.description && <p className="mt-4 text-gray-700">{design.description}</p>}
 
-      <div className="mt-6 flex items-center gap-4 border-t border-gray-200 pt-5">
+      {/* La autora enlaza a su perfil público, para ver el resto de sus diseños */}
+      <Link
+        to={`/manicurista/${author.id}`}
+        className="mt-6 flex items-center gap-4 border-t border-gray-200 pt-5"
+      >
         <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-maroon text-2xl font-semibold text-white">
           {author.display_name[0]}
         </span>
@@ -97,7 +101,10 @@ const DesignDetail = () => {
             {modeText}
           </p>
         </div>
-      </div>
+        <svg viewBox="0 0 24 24" className="ml-auto size-6 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <path d="m9 6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </Link>
     </article>
   );
 };

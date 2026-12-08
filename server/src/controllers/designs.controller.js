@@ -1,4 +1,5 @@
 // Diseños de la galería (/api/designs): lista con filtros y detalle de uno
+const { Op } = require('sequelize');
 const { Design, ManicuristProfile, Service, ServiceType, User } = require('../models');
 const { getDisplayName } = require('../utils/displayName');
 const { uploadDesignPhoto, deleteDesignPhoto } = require('../config/storage');
@@ -14,8 +15,10 @@ const toPositiveInt = (value, fallback) => {
 
 const listDesigns = async (req, res) => {
   try {
-    // 1. Leer la query: /api/designs?style=francesa&page=2&limit=10
+    // 1. Leer la query: /api/designs?style=francesa&q=rojo&page=2&limit=10
     const { style } = req.query;
+    // Texto del buscador: sin espacios a los lados y con tope, para no mandar a Postgres textos enormes
+    const q = String(req.query.q || '').trim().slice(0, 50);
     const page = toPositiveInt(req.query.page, 1);
     const limit = Math.min(toPositiveInt(req.query.limit, DEFAULT_LIMIT), MAX_LIMIT);
 
@@ -26,8 +29,19 @@ const listDesigns = async (req, res) => {
       });
     }
 
-    // 3. Filtro: solo si llega style
-    const where = style ? { style } : {};
+    // 3. Filtros: estilo (si llega) y texto (si llega). Se pueden combinar.
+    const where = {};
+    if (style) where.style = style;
+    if (q) {
+      // iLike = LIKE sin distinguir mayúsculas ("Rojo" encuentra "rojo"). Los % significan "lo que sea
+      // antes y después". Busca en título, color o descripción: basta con que coincida uno (Op.or)
+      const pattern = `%${q}%`;
+      where[Op.or] = [
+        { title: { [Op.iLike]: pattern } },
+        { color: { [Op.iLike]: pattern } },
+        { description: { [Op.iLike]: pattern } },
+      ];
+    }
 
     // 4. Cuántos diseños hay que saltarse para llegar a esta página
     const offset = (page - 1) * limit;

@@ -1,6 +1,299 @@
+import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router";
+import { getDesigns, getManicurists } from "../../services/api";
+import DesignCard from "../../components/DesignCard";
+import { STYLE_LABELS } from "../../utils/format";
 
+const SLIDES = 5; // diseños en el carrusel
+const SLIDE_MS = 4000; // cada cuánto pasa solo
+
+// /buscar → sin texto: carrusel + una colección por manicurista. Con texto (?q=): resultados.
+// El texto va en la URL: así el buscador de /perfil puede mandar aquí, y atrás/recargar lo conservan
 const Search = () => {
-  return <div>Search</div>;
+  const [searchParams, setSearchParams] = useSearchParams();
+  const q = searchParams.get("q")?.trim() || "";
+  // Lo que se está escribiendo; la búsqueda solo se lanza al pulsar Enter (no en cada letra)
+  const [text, setText] = useState(q);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const value = text.trim();
+    setSearchParams(value ? { q: value } : {});
+  };
+
+  const clear = () => {
+    setText("");
+    setSearchParams({});
+  };
+
+  const searchBox = (
+    <form onSubmit={handleSubmit} role="search" className="relative">
+      <SearchIcon />
+      <input
+        type="search"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder="Buscar diseños de uñas"
+        aria-label="Buscar diseños de uñas"
+        enterKeyHint="search"
+        className="h-14 w-full rounded-2xl border-2 border-gray-200 bg-white pr-4 pl-12 text-lg shadow-sm outline-none focus:border-maroon"
+      />
+    </form>
+  );
+
+  // key={q}: al cambiar de búsqueda, React crea los resultados de cero (estado limpio, página 1)
+  return q ? (
+    <section className="px-4 pt-4">
+      {searchBox}
+      <Results key={q} q={q} onClear={clear} />
+    </section>
+  ) : (
+    <section>
+      <Hero searchBox={searchBox} />
+      <Collections />
+    </section>
+  );
 };
+
+// ---------- Carrusel ----------
+
+const Hero = ({ searchBox }) => {
+  const [slides, setSlides] = useState([]);
+  const [current, setCurrent] = useState(0);
+
+  useEffect(() => {
+    let ignore = false;
+    getDesigns({ limit: SLIDES })
+      .then((data) => {
+        if (!ignore) setSlides(data.designs);
+      })
+      .catch(() => {}); // si falla, se queda el fondo rosa con el buscador: la página sigue siendo usable
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  // Pasa solo: un intervalo que avanza una diapositiva. El cleanup lo para al salir de la página
+  // (si no, seguiría corriendo en segundo plano). Depende de "current" para que, al tocar un punto,
+  // el contador vuelva a empezar y no salte enseguida
+  useEffect(() => {
+    if (slides.length < 2) return;
+    const timer = setInterval(() => setCurrent((i) => (i + 1) % slides.length), SLIDE_MS);
+    return () => clearInterval(timer);
+  }, [slides.length, current]);
+
+  return (
+    <div className="relative h-[62vh] max-h-[560px] min-h-[380px] overflow-hidden bg-blush">
+      {/* Todas las fotos apiladas; solo la actual es visible (opacity) → transición suave entre ellas */}
+      {slides.map((design, i) => (
+        <Link
+          key={design.id}
+          to={`/diseno/${design.id}`}
+          aria-hidden={i !== current}
+          tabIndex={i === current ? 0 : -1}
+          className={`absolute inset-0 transition-opacity duration-700 ${
+            i === current ? "opacity-100" : "pointer-events-none opacity-0"
+          }`}
+        >
+          {/* Aquí sí se recorta (object-cover): es una portada y tiene que llenar el hueco */}
+          <img src={design.photo_url} alt={design.title} className="size-full object-cover" />
+          {/* Texto sin caja: blanco con sombra para que se lea sobre cualquier foto */}
+          <div className="absolute inset-x-0 bottom-12 px-6 text-center text-white text-shadow-lg/40">
+            <p className="text-lg font-medium">{STYLE_LABELS[design.style] || design.style}</p>
+            <p className="mt-1 text-3xl leading-tight font-bold">{design.title}</p>
+          </div>
+        </Link>
+      ))}
+
+      <div className="absolute inset-x-4 top-4 z-10">{searchBox}</div>
+
+      {slides.length > 1 && (
+        <div className="absolute inset-x-0 bottom-5 z-10 flex justify-center gap-2">
+          {slides.map((design, i) => (
+            <button
+              key={design.id}
+              type="button"
+              onClick={() => setCurrent(i)}
+              aria-label={`Ver diseño ${i + 1}`}
+              aria-current={i === current}
+              className={`size-2.5 rounded-full shadow ${i === current ? "bg-white" : "bg-white/50"}`}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+// ---------- Colecciones (una por manicurista) ----------
+
+const Collections = () => {
+  const [manicurists, setManicurists] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    let ignore = false;
+    getManicurists()
+      .then((data) => {
+        if (!ignore) setManicurists(data.manicurists);
+      })
+      .catch((err) => {
+        if (!ignore) setError(err.message);
+      })
+      .finally(() => {
+        if (!ignore) setLoading(false);
+      });
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  if (loading) return <p className="py-8 text-center text-gray-500">Cargando…</p>;
+  if (error) return <p className="py-8 text-center text-maroon">{error}</p>;
+
+  return (
+    <div className="px-4">
+      {manicurists.map((manicurist) => (
+        <section key={manicurist.id} className="mt-7">
+          {/* Toda la cabecera es el enlace (más fácil de tocar en el móvil que solo la flechita) */}
+          <Link to={`/manicurista/${manicurist.id}`} className="flex items-end justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-gray-500">Ideas de</p>
+              <h2 className="truncate text-2xl font-bold">{manicurist.display_name}</h2>
+            </div>
+            <span className="pb-1" aria-hidden="true">
+              <ChevronIcon />
+            </span>
+          </Link>
+
+          {/* 4 fotos pegadas en una tira con las esquinas exteriores redondeadas, como en la captura */}
+          <div className="mt-3 grid grid-cols-4 gap-0.5 overflow-hidden rounded-3xl">
+            {manicurist.designs.map((design) => (
+              <Link key={design.id} to={`/diseno/${design.id}`}>
+                <img
+                  src={design.photo_url}
+                  alt={design.title}
+                  loading="lazy"
+                  className="aspect-[3/4] w-full bg-blush object-cover"
+                />
+              </Link>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+};
+
+// ---------- Resultados de búsqueda ----------
+
+const Results = ({ q, onClear }) => {
+  const [designs, setDesigns] = useState([]);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    let ignore = false;
+    getDesigns({ q })
+      .then((data) => {
+        if (ignore) return;
+        setDesigns(data.designs);
+        setTotal(data.total);
+        setTotalPages(data.totalPages);
+      })
+      .catch((err) => {
+        if (!ignore) setError(err.message);
+      })
+      .finally(() => {
+        if (!ignore) setLoading(false);
+      });
+    return () => {
+      ignore = true;
+    };
+  }, [q]);
+
+  const loadMore = async () => {
+    setLoading(true);
+    try {
+      const data = await getDesigns({ q, page: page + 1 });
+      setDesigns((previous) => [...previous, ...data.designs]);
+      setPage(data.page);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <>
+      <div className="mt-5 mb-4 flex items-baseline justify-between gap-4">
+        <h1 className="min-w-0 truncate text-xl font-bold">Resultados para «{q}»</h1>
+        <button type="button" onClick={onClear} className="shrink-0 text-gray-500 underline">
+          Limpiar
+        </button>
+      </div>
+
+      {error && <p className="mb-4 text-center text-maroon">{error}</p>}
+
+      {!loading && !error && designs.length === 0 && (
+        <p className="py-8 text-center text-gray-500">
+          No hay diseños que coincidan. Prueba con un color o un estilo, como «rojo» o «francesa».
+        </p>
+      )}
+
+      {designs.length > 0 && (
+        <p className="mb-3 text-sm text-gray-500">
+          {total} {total === 1 ? "diseño" : "diseños"}
+        </p>
+      )}
+
+      <div className="columns-2 gap-4">
+        {designs.map((design) => (
+          <DesignCard key={design.id} design={design} />
+        ))}
+      </div>
+
+      {loading && <p className="py-4 text-center text-gray-500">Cargando…</p>}
+
+      {page < totalPages && !loading && (
+        <button
+          type="button"
+          onClick={loadMore}
+          className="mx-auto my-4 block rounded-full bg-gray-100 px-6 py-3 font-medium"
+        >
+          Ver más
+        </button>
+      )}
+    </>
+  );
+};
+
+// ---------- Iconos ----------
+
+const SearchIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    className="pointer-events-none absolute top-1/2 left-4 size-6 -translate-y-1/2 text-gray-700"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    aria-hidden="true"
+  >
+    <circle cx="11" cy="11" r="7" />
+    <path d="m20 20-4-4" />
+  </svg>
+);
+
+const ChevronIcon = () => (
+  <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <path d="m9 6 6 6-6 6" />
+  </svg>
+);
 
 export default Search;
