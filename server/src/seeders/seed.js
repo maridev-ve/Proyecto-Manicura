@@ -17,8 +17,9 @@ const {
 // Contraseña común de todas las cuentas de prueba (cumple PASSWORD_REGEX).
 const DEMO_PASSWORD = 'Sunglow123';
 
-// Fotos provisionales; se sustituirán por fotos reales al hacer el CRUD de diseños.
-const photo = (key) => `https://picsum.photos/seed/sunglow-${key}/600/800`;
+// Fotos de ejemplo: viven en Supabase Storage (bucket "designs", carpeta seed/), subidas a mano.
+// Mismo sitio que las fotos que suben las manicuristas desde la app.
+const photo = (file) => `${process.env.SUPABASE_URL}/storage/v1/object/public/designs/seed/${file}`;
 
 // Fecha YYYY-MM-DD a N días de hoy, para que las citas de ejemplo no caduquen.
 const daysFromToday = (n) => {
@@ -83,7 +84,7 @@ async function seed() {
           user_id: uLucia.id,
           business_name: 'Lucía Nails Studio',
           bio: 'Especialista en nail art y diseños a mano alzada. 8 años de experiencia.',
-          photo_url: photo('perfil-lucia'),
+          photo_url: photo('perfil-lucia.jpg'),
           mode: 'ambas',
           address: 'Calle Alcalá 120',
           city: 'Madrid',
@@ -97,7 +98,7 @@ async function seed() {
           user_id: uCarmen.id,
           business_name: null,
           bio: 'Manicura rusa y acabados naturales. Trabajo solo a domicilio.',
-          photo_url: photo('perfil-carmen'),
+          photo_url: photo('perfil-carmen.jpg'),
           mode: 'domicilio',
           city: 'Madrid',
           home_service_area: 'Centro, Arganzuela y Latina',
@@ -108,7 +109,7 @@ async function seed() {
           user_id: uAna.id,
           business_name: 'Glow Ana',
           bio: 'Acrílico, esculpidas y baby boomer. Te asesoro con el largo y la forma.',
-          photo_url: photo('perfil-ana'),
+          photo_url: photo('perfil-ana.png'),
           mode: 'local',
           address: 'Avenida de la Constitución 15',
           city: 'Sevilla',
@@ -154,18 +155,18 @@ async function seed() {
     // --- Diseños de la galería ---
     const designs = await Design.bulkCreate(
       [
-        { author_id: lucia.id, service_type_id: nailArt.id, title: 'Flores de primavera', photo_url: photo('d1'), style: 'nail_art', color: 'rosa', description: 'Flores pintadas a mano sobre base nude.' },
-        { author_id: lucia.id, service_type_id: gel.id, title: 'Francesa clásica', photo_url: photo('d2'), style: 'francesa', color: 'blanco', description: 'La de siempre, con punta fina.' },
-        { author_id: lucia.id, service_type_id: nailArt.id, title: 'Galaxia', photo_url: photo('d3'), style: 'nail_art', color: 'azul', description: 'Degradado azul y morado con purpurina.' },
-        { author_id: lucia.id, service_type_id: semi.id, title: 'Rojo cereza', photo_url: photo('d4'), style: 'minimal', color: 'rojo' },
-        { author_id: carmen.id, service_type_id: russian.id, title: 'Nude natural', photo_url: photo('d5'), style: 'minimal', color: 'nude', description: 'Cutícula perfecta y esmalte transparente rosado.' },
-        { author_id: carmen.id, service_type_id: semi.id, title: 'Francesa de colores', photo_url: photo('d6'), style: 'francesa', color: 'multicolor', description: 'Cada uña con la punta de un color.' },
-        { author_id: carmen.id, service_type_id: russian.id, title: 'Línea dorada', photo_url: photo('d7'), style: 'minimal', color: 'dorado' },
-        { author_id: ana.id, service_type_id: acrylic.id, title: 'Baby boomer almendra', photo_url: photo('d8'), style: 'baby_boomer', color: 'nude', description: 'Degradado de blanco a rosa en forma almendra.' },
-        { author_id: ana.id, service_type_id: acrylic.id, title: 'Baby boomer coffin', photo_url: photo('d9'), style: 'baby_boomer', color: 'blanco' },
-        { author_id: ana.id, service_type_id: gel.id, title: 'Verde salvia', photo_url: photo('d10'), style: 'minimal', color: 'verde' },
-        { author_id: ana.id, service_type_id: acrylic.id, title: 'Leopardo', photo_url: photo('d11'), style: 'nail_art', color: 'marrón', description: 'Animal print sobre base beige.' },
-        { author_id: ana.id, service_type_id: gel.id, title: 'Francesa invertida', photo_url: photo('d12'), style: 'francesa', color: 'negro' },
+        { author_id: lucia.id, service_type_id: nailArt.id, title: 'Flores de primavera', photo_url: photo('d1.jpg'), style: 'nail_art', color: 'lila', description: 'Flores blancas pintadas a mano sobre base nude, con uñas lila mate.' },
+        { author_id: lucia.id, service_type_id: gel.id, title: 'Francesa clásica', photo_url: photo('d2.jpg'), style: 'francesa', color: 'blanco', description: 'La de siempre, con punta fina.' },
+        { author_id: lucia.id, service_type_id: nailArt.id, title: 'Degradado azul', photo_url: photo('d3.jpg'), style: 'minimal', color: 'azul', description: 'De nude a azul cielo, con una línea negra fina.' },
+        { author_id: lucia.id, service_type_id: semi.id, title: 'Burdeos con brillo', photo_url: photo('d4.jpg'), style: 'minimal', color: 'rojo' },
+        { author_id: carmen.id, service_type_id: russian.id, title: 'Nude natural', photo_url: photo('d5.jpg'), style: 'minimal', color: 'nude', description: 'Cutícula perfecta y esmalte transparente rosado.' },
+        { author_id: carmen.id, service_type_id: semi.id, title: 'Francesa roja con corazones', photo_url: photo('d6.jpg'), style: 'francesa', color: 'rojo', description: 'Punta roja y corazones pequeños sobre base nude.' },
+        { author_id: carmen.id, service_type_id: russian.id, title: 'Cromo plateado', photo_url: photo('d7.jpg'), style: 'minimal', color: 'plata' },
+        { author_id: ana.id, service_type_id: acrylic.id, title: 'Baby boomer almendra', photo_url: photo('d8.jpg'), style: 'baby_boomer', color: 'nude', description: 'Degradado de blanco a rosa en forma almendra.' },
+        { author_id: ana.id, service_type_id: acrylic.id, title: 'Baby boomer coffin', photo_url: photo('d9.jpg'), style: 'baby_boomer', color: 'blanco' },
+        { author_id: ana.id, service_type_id: gel.id, title: 'Verde salvia', photo_url: photo('d10.jpg'), style: 'minimal', color: 'verde' },
+        { author_id: ana.id, service_type_id: acrylic.id, title: 'Leopardo', photo_url: photo('d11.jpg'), style: 'nail_art', color: 'marrón', description: 'Animal print sobre base beige.' },
+        { author_id: ana.id, service_type_id: gel.id, title: 'Hojas de otoño', photo_url: photo('d12.jpg'), style: 'nail_art', color: 'marrón', description: 'Marrón y crema con hojas pintadas y una línea de brillantes.' },
       ],
       opts
     );
@@ -194,7 +195,7 @@ async function seed() {
         // A domicilio: lleva dirección y el precio incluye el suplemento (30 + 8)
         { client_id: cElena.id, manicurist_id: carmen.id, service_id: carmenRussian.id, design_id: d(5), date: daysFromToday(5), start_time: '11:00', mode: 'domicilio', home_address: 'Calle Toledo 45, 3ºB', total_price: 38, status: 'pendiente' },
         // Con foto propia en lugar de un diseño de la galería
-        { client_id: cSofia.id, manicurist_id: ana.id, service_id: anaAcrylic.id, design_id: null, reference_photo_url: photo('ref-sofia'), date: daysFromToday(7), start_time: '12:00', mode: 'local', total_price: 40, status: 'pendiente' },
+        { client_id: cSofia.id, manicurist_id: ana.id, service_id: anaAcrylic.id, design_id: null, date: daysFromToday(7), start_time: '12:00', mode: 'local', total_price: 40, status: 'pendiente' },
         // Historial
         { client_id: cSofia.id, manicurist_id: lucia.id, service_id: luciaSemi.id, design_id: d(4), date: daysFromToday(-14), start_time: '17:00', mode: 'local', total_price: 20, status: 'completada' },
         { client_id: cMarta.id, manicurist_id: ana.id, service_id: anaGel.id, design_id: d(10), date: daysFromToday(-7), start_time: '11:00', mode: 'local', total_price: 28, status: 'no_asistio' },
