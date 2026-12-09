@@ -1,122 +1,48 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { Routes, Route, Navigate } from "react-router";
+import Home from "./pages/Home";
+import Search from "./pages/Search";
+import DesignDetail from "./pages/DesignDetail";
+import Login from "./pages/Login";
+import MyAppointments from "./pages/MyAppointments";
+import BookAppointment from "./pages/BookAppointment";
+import MyProfile from "./pages/MyProfile";
+import DesignForm from "./pages/DesignForm";
+import NotFound from "./pages/NotFound";
+import ManicuristProfile from "./pages/ManicuristProfile";
+import Layout from "./components/Layout";
+import ProtectedRoute from "./components/ProtectedRoute";
 
+// Las URLs se quedan en español: son lo que ve la usuaria en el navegador
 function App() {
-  const [count, setCount] = useState(0)
-
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <Routes>
+      <Route element={<Layout />}>
+        {/* Públicas: la galería se ve sin login */}
+        <Route path="/" element={<Home />} />
+        <Route path="/buscar" element={<Search />} />
+        <Route path="/diseno/:id" element={<DesignDetail />} />
+        <Route path="/manicurista/:id" element={<ManicuristProfile />} />
+        <Route path="/entrar" element={<Login />} />
 
-      <div className="ticks"></div>
+        {/* Solo clientas */}
+        <Route element={<ProtectedRoute roles={["cliente"]} />}>
+          <Route path="/citas" element={<MyAppointments />} />
+          <Route path="/diseno/:id/reservar" element={<BookAppointment />} />
+        </Route>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        {/* Solo manicuristas */}
+        <Route element={<ProtectedRoute roles={["manicurista"]} />}>
+          <Route path="/perfil" element={<MyProfile />} />
+          <Route path="/perfil/disenos/nuevo" element={<DesignForm />} />
+          <Route path="/perfil/disenos/:id/editar" element={<DesignForm />} />
+          {/* El antiguo /panel ahora es el perfil */}
+          <Route path="/panel" element={<Navigate to="/perfil" replace />} />
+        </Route>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
+  );
 }
 
-export default App
+export default App;

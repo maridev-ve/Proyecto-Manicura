@@ -1,0 +1,29 @@
+# Blueprint de Render: la infraestructura descrita en un archivo (Render lo lee del repo).
+# Un solo servicio web que sirve la API (/api/...) y el front ya compilado.
+# La base de datos y las fotos siguen en Supabase.
+services:
+  - type: web
+    name: sunglow
+    runtime: node
+    plan: free
+    region: frankfurt # cerca de Supabase (eu-central-1 = Frankfurt): menos latencia con la BBDD
+    branch: main
+    # Instala el back y el front y compila el front (client/dist).
+    # --include=dev: Vite y Tailwind son devDependencies del front y hacen falta para compilar.
+    buildCommand: npm ci --prefix server && npm ci --include=dev --prefix client && npm run build --prefix client
+    startCommand: npm start --prefix server
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Los secretos NO van aquí (este archivo está en GitHub): sync:false hace que Render
+      # los pida en su panel al crear el servicio.
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: SUPABASE_URL
+        value: https://ucudsxchbhypyhqfeezt.supabase.co
+      # Render genera un secreto aleatorio para firmar los tokens
+      - key: JWT_SECRET
+        generateValue: true
