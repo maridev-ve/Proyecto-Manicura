@@ -2,7 +2,7 @@
 
 **Encuentra tu diseño. Reserva con quien lo hace.**
 
-Sunglow es una aplicación web *mobile-first* para reservar citas de manicura. Las clientas buscan inspiración en una galería de diseños reales y reservan directamente con una manicurista que sabe hacerlo. Las manicuristas tienen su propia zona privada para gestionar su agenda, sus servicios, su horario y su escaparate de trabajos.
+Sunglow es una aplicación web *mobile-first* para reservar citas de manicura. Las clientas buscan inspiración en una galería de diseños reales y piden cita directamente a la manicurista que lo hizo. Las manicuristas tienen su propia zona privada para subir sus trabajos y aceptar o rechazar las solicitudes de cita.
 
 > Proyecto individual FullStack de fin de curso · React + Express + PostgreSQL
 
@@ -17,18 +17,17 @@ Sunglow es una aplicación web *mobile-first* para reservar citas de manicura. L
 
 1. [La idea](#-la-idea)
 2. [Funcionalidades](#-funcionalidades)
-3. [Capturas](#-capturas)
-4. [Tecnologías](#️-tecnologías)
-5. [Modelo de datos](#️-modelo-de-datos)
-6. [Reglas de negocio](#-reglas-de-negocio)
-7. [API](#-api)
-8. [Estructura del proyecto](#-estructura-del-proyecto)
-9. [Cómo ejecutarlo en local](#-cómo-ejecutarlo-en-local)
-10. [Tests](#-tests)
-11. [Despliegue](#-despliegue)
-12. [Metodología de trabajo](#-metodología-de-trabajo)
-13. [Mejoras futuras](#-mejoras-futuras)
-14. [Autora](#-autora)
+3. [Tecnologías](#️-tecnologías)
+4. [Modelo de datos](#️-modelo-de-datos)
+5. [Reglas de negocio](#-reglas-de-negocio)
+6. [API](#-api)
+7. [Estructura del proyecto](#-estructura-del-proyecto)
+8. [Cómo ejecutarlo en local](#-cómo-ejecutarlo-en-local)
+9. [Tests](#-tests)
+10. [Despliegue](#-despliegue)
+11. [Metodología de trabajo](#-metodología-de-trabajo)
+12. [Mejoras futuras](#-mejoras-futuras)
+13. [Autora](#-autora)
 
 ---
 
@@ -39,8 +38,9 @@ La idea nace de una necesidad real: mi madre es manicurista y gestiona sus citas
 Ya existen muchas apps de reservas, así que Sunglow se diferencia por cómo llega la clienta a la cita: **a través de la inspiración**. Muchas clientas llegan al salón con una foto de Instagram o Pinterest y preguntan "¿me puedes hacer esto?". Sunglow convierte ese momento en una reserva:
 
 1. La clienta navega por una **galería de diseños** hechos por manicuristas reales.
-2. Elige el que le gusta y ve **qué manicuristas pueden hacérselo**, con su precio y su ubicación.
-3. **Reserva** el día y la hora que le vienen bien, en el local o a domicilio.
+2. Elige el que le gusta y ve **quién lo hizo**, con sus servicios y precios.
+3. **Pide cita** para el día y la hora que le vienen bien, en el salón o a domicilio.
+4. La manicurista **acepta o rechaza** la solicitud desde su perfil.
 
 Para la manicurista, la galería es su **escaparate**: cuantos más trabajos sube, más clientas la encuentran.
 
@@ -52,38 +52,22 @@ Para la manicurista, la galería es su **escaparate**: cuantos más trabajos sub
 
 | Funcionalidad | Descripción |
 |---|---|
-| Registro e inicio de sesión | Con validación de email, teléfono y contraseña |
-| Galería de diseños | Filtros por tipo, estilo y color, ordenación y paginación |
+| Galería (Inicio) | Diseños en columnas estilo Pinterest, filtro por estilo y botón "Ver más" (paginación). Se ve sin cuenta |
 | Buscar | Carrusel de novedades, colecciones por manicurista y buscador por diseño, color, estilo, tipo de servicio, manicurista o ciudad (sin importar mayúsculas ni tildes) |
-| Detalle del diseño | Quién lo hizo y qué otras manicuristas pueden hacerlo |
-| Perfil de la manicurista | Servicios, precios, modalidad (local o domicilio), redes sociales y sus diseños |
-| Reservar cita | Servicio, día, hora libre, local o domicilio y foto de referencia opcional |
-| Mis citas | Próximas e historial, con opción de cancelar |
-| Favoritos | Guardar los diseños que más le gustan |
+| Detalle del diseño | Foto grande, datos del diseño y quién lo hizo, con botón para reservar |
+| Perfil público de la manicurista | Sus datos y sus diseños (sin email ni teléfono) |
+| Registro e inicio de sesión | Con validación de email, teléfono y contraseña (Regex) y sesión con JWT |
+| Solicitar cita | Servicio, día (próximos 14 días), hora preferida, en el salón o a domicilio (con dirección y suplemento) |
+| Mis citas | Próximas e historial, con opción de cancelar hasta 24 h antes |
 
-### 💼 Zona manicurista
+### 💼 Zona manicurista (`/perfil`)
 
 | Funcionalidad | Descripción |
 |---|---|
-| Agenda | Citas del día; confirmar, cancelar, marcar como completada o como no asistida |
-| Mis servicios | Crear, ver, editar y borrar servicios (CRUD) con precio y duración |
-| Mi horario | Días y franjas en las que acepta citas |
-| Mis diseños | Subir trabajos a la galería, editarlos y borrarlos (CRUD) |
-| Mi perfil | Datos, dirección, modalidad, suplemento a domicilio y redes sociales |
+| Mis diseños | Subir trabajos con foto a la galería, editarlos y borrarlos (CRUD) |
+| Mis citas | Resumen, solicitudes pendientes para aceptar o rechazar y citas programadas |
 
-Cada zona está **protegida por rol**: una clienta no puede entrar en la zona de la manicurista, ni al revés.
-
----
-
-## 📸 Capturas
-
-| Galería | Detalle | Reservar |
-|---|---|---|
-| ![Inicio](./docs/capturas/Inicio.png) | ![Detalle](./docs/capturas/Detalles.png) | ![Reservar](./docs/capturas/Reservar.png) |
-
-| Mis citas | Perfil · Diseños | Perfil · Citas |
-|---|---|---|
-| ![Mis citas](./docs/capturas/Citas.png) | ![Perfil de la manicurista: diseños](./docs/capturas/Perfil-disenos.png) | ![Perfil de la manicurista: citas](./docs/capturas/Perfil-citas.png) |
+Las rutas privadas están **protegidas por rol**: sin sesión te lleva a Entrar, y una clienta no puede entrar en la zona de la manicurista, ni al revés. El back comprueba lo mismo con el token, así que no basta con saltarse el front.
 
 ---
 
@@ -100,6 +84,7 @@ Cada zona está **protegida por rol**: una clienta no puede entrar en la zona de
 - Node.js + Express (API REST)
 - Autenticación con JWT y contraseñas cifradas
 - Validaciones con expresiones regulares (Regex)
+- Subida de fotos con multer (en memoria) a Supabase Storage
 - Tests unitarios con Jest
 
 **Base de datos**
@@ -150,71 +135,66 @@ Los nombres del código (modelos, tablas, columnas y rutas de la API) están en 
 | Servicio – Cita | 1 : N |
 | Diseño – Cita | 0..1 : N |
 
+> Las 8 tablas existen y tienen datos de ejemplo. `Favorite` y `AvailableSlot` todavía no tienen pantalla en esta versión: quedan preparadas para las [mejoras futuras](#-mejoras-futuras).
+
 ### Decisiones de diseño
 
-- **La cita tiene su propio `id`, no la hora como clave.** La hora se repite cada día y entre manicuristas. La regla de "una cita a la vez" se valida aparte.
-- **El diseño va separado de quién lo hace.** Una clienta puede querer el diseño de una manicurista y hacérselo con otra.
-- **`ServiceType` (TipoServicio) conecta diseños y servicios.** Así se sabe qué manicuristas pueden hacer cada diseño.
+- **Una cita por hora:** que una manicurista no tenga dos citas a la misma hora lo asegura una restricción `UNIQUE (manicurist_id, date, start_time)`.
 
 ---
 
 ## 📏 Reglas de negocio
 
-- 🕐 **Sin solapamientos:** una manicurista no puede tener dos citas a la vez. Se tiene en cuenta la duración del servicio y su horario.
-- 📋 **Estados de la cita:** `pendiente` → `confirmada` → `completada` o `no_asistio`. También puede quedar `cancelada`.
-- ❌ **Cancelación:** la clienta puede cancelar desde la app **hasta 24 horas antes**. Después tiene que contactar con la manicurista, que sí puede cancelar siempre.
-- 🏠 **Domicilio:** si la cita es a domicilio, la dirección es obligatoria y se suma el suplemento de la manicurista.
+- 📨 **La reserva es una solicitud:** la clienta elige día y hora como **preferencia** y la cita queda `pendiente`. La manicurista la **acepta** (`confirmada`) o la **rechaza** (`cancelada`).
+- 🕐 **Una cita por hora:** una manicurista no puede tener dos citas el mismo día a la misma hora de inicio; si ya está pedida, la API responde 409 y la clienta elige otra.
+- ❌ **Cancelación:** la clienta puede cancelar desde la app **hasta 24 horas antes**. Después tiene que contactar con la manicurista.
+- 🏠 **Modalidad:** solo se puede pedir en el salón o a domicilio si la manicurista trabaja así. A domicilio, la dirección es obligatoria y se suma su suplemento.
+- 💶 **El precio lo calcula el back** a partir del servicio (y del suplemento): nunca se fía del que manda el front.
+- 🏷️ **Nombre comercial opcional:** si la manicurista no tiene, se muestra su nombre.
 
 ---
 
 ## 🔌 API
 
-Todas las rutas empiezan por `/api`. Las marcadas con 🔒 necesitan token JWT, y las de 💼, además, rol de manicurista. ✅ = ya implementada.
+Todas las rutas empiezan por `/api`. Las marcadas con 🔒 necesitan token JWT (cabecera `Authorization: Bearer <token>`); las de 👩 son solo para clientas y las de 💼, solo para manicuristas.
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| GET | `/health` ✅ | Comprueba que la API funciona y llega a la base de datos |
+| GET | `/health` | Comprueba que la API funciona y llega a la base de datos |
 
 ### Autenticación
 | Método | Ruta | Descripción |
 |---|---|---|
-| POST | `/auth/register` ✅ | Registrar una cuenta de clienta |
-| POST | `/auth/login` ✅ | Iniciar sesión y obtener token |
-| GET | `/auth/me` 🔒 ✅ | Recuperar la sesión a partir del token |
+| POST | `/auth/register` | Registrar una cuenta (siempre como clienta) |
+| POST | `/auth/login` | Iniciar sesión y obtener token |
+| GET | `/auth/me` 🔒 | Recuperar la sesión a partir del token |
 
-### Galería y manicuristas
+### Galería y manicuristas (públicas)
 | Método | Ruta | Descripción |
 |---|---|---|
-| GET | `/designs` ✅ | Listar diseños con filtro por estilo (`?style=`), búsqueda de texto (`?q=`) y paginación (`?page=&limit=`) |
-| GET | `/designs/:id` ✅ | Ver un diseño con su autora y sus servicios |
-| GET | `/manicurists` ✅ | Colecciones de Buscar: cada manicurista con sus últimos diseños. Con `?q=`, las que coinciden |
-| GET | `/manicurists/:id` ✅ | Perfil público (sin email ni teléfono) con sus diseños |
-| GET | `/manicurists/:id/slots` | Horas libres para un día |
-| GET | `/service-types` ✅ | Catálogo de tipos de servicio (formulario de diseños) |
+| GET | `/designs` | Listar diseños con filtro por estilo (`?style=`), búsqueda de texto (`?q=`) y paginación (`?page=&limit=`) |
+| GET | `/designs/:id` | Ver un diseño con su autora y sus servicios |
+| GET | `/manicurists` | Colecciones de Buscar: cada manicurista con sus últimos diseños. Con `?q=`, las que coinciden |
+| GET | `/manicurists/:id` | Perfil público (sin email ni teléfono) con sus diseños |
+| GET | `/service-types` | Catálogo de tipos de servicio (formulario de diseños) |
 
 ### Citas
 | Método | Ruta | Descripción |
 |---|---|---|
-| POST | `/appointments` 🔒 ✅ | Solicitar una cita (queda `pendiente`; solo clientas) |
-| GET | `/appointments/mine` 🔒 ✅ | Citas de la clienta |
-| PUT | `/appointments/:id/cancel` 🔒 ✅ | Cancelar (regla de 24 h) |
-| GET | `/appointments/schedule` 🔒💼 ✅ | Agenda de la manicurista: pendientes y confirmadas de hoy en adelante |
-| PUT | `/appointments/:id/status` 🔒💼 ✅ | Aceptar (`confirmada`) o rechazar (`cancelada`) una solicitud pendiente |
+| POST | `/appointments` 🔒👩 | Solicitar una cita (queda `pendiente`) |
+| GET | `/appointments/mine` 🔒👩 | Citas de la clienta |
+| PUT | `/appointments/:id/cancel` 🔒👩 | Cancelar (regla de 24 h) |
+| GET | `/appointments/schedule` 🔒💼 | Agenda de la manicurista: pendientes y confirmadas de hoy en adelante |
+| PUT | `/appointments/:id/status` 🔒💼 | Aceptar (`confirmada`) o rechazar (`cancelada`) una solicitud pendiente |
 
-### Gestión de la manicurista
+### Zona de la manicurista
 | Método | Ruta | Descripción |
 |---|---|---|
-| GET · POST · PUT · DELETE | `/services` 🔒💼 | CRUD de servicios |
-| GET · POST · PUT · DELETE | `/designs` 🔒💼 | CRUD de diseños propios |
-| GET · PUT | `/availability` 🔒💼 | Ver y actualizar el horario |
-| PUT | `/profile` 🔒💼 | Editar el perfil |
-
-### Favoritos
-| Método | Ruta | Descripción |
-|---|---|---|
-| GET | `/favorites` 🔒 | Ver favoritos |
-| POST | `/favorites/:designId` 🔒 | Añadir a favoritos |
-| DELETE | `/favorites/:designId` 🔒 | Quitar de favoritos |
+| GET | `/manicurists/me` 🔒💼 | Su propio perfil (para la página `/perfil`) |
+| GET | `/designs/mine` 🔒💼 | Sus diseños |
+| POST | `/designs` 🔒💼 | Subir un diseño con foto (`multipart/form-data`, campo `photo`) |
+| PUT | `/designs/:id` 🔒💼 | Editar un diseño propio (la foto nueva es opcional) |
+| DELETE | `/designs/:id` 🔒💼 | Borrar un diseño propio (y su foto del Storage) |
 
 ---
 
@@ -227,20 +207,23 @@ Proyecto-Manicura/
 │       ├── components/   Piezas reutilizables (tarjetas, botones, barra de navegación…)
 │       ├── pages/        Una carpeta por pantalla
 │       ├── context/      Sesión del usuario (useContext)
-│       ├── hooks/        Custom hooks
-│       └── services/     Llamadas a la API
+│       ├── hooks/        Custom hooks (useAuth)
+│       ├── services/     Llamadas a la API
+│       └── utils/        Formato de fechas y precios (+ sus tests)
 │
 ├── server/          → Backend en Express
-│   └── src/
-│       ├── config/       Conexión a la base de datos (Sequelize)
-│       ├── models/       Las 8 tablas y sus relaciones
-│       ├── seeders/      Creación de tablas y datos de ejemplo
-│       ├── routes/       Rutas de la API
-│       ├── controllers/  Lógica de cada ruta
-│       ├── middlewares/  Comprobación del token y del rol
-│       └── utils/        Validaciones (Regex) y reglas de negocio
+│   ├── src/
+│   │   ├── config/       Conexión a la base de datos (Sequelize) y a Supabase Storage
+│   │   ├── models/       Las 8 tablas y sus relaciones
+│   │   ├── seeders/      Creación de tablas y datos de ejemplo
+│   │   ├── routes/       Rutas de la API
+│   │   ├── controllers/  Lógica de cada ruta
+│   │   ├── middlewares/  Comprobación del token y del rol, y subida de fotos (multer)
+│   │   └── utils/        Validaciones (Regex), reglas de negocio y búsqueda
+│   └── tests/        Tests con Jest
 │
-└── docs/            → Diagrama E/R y capturas
+├── docs/            → Diagrama E/R, modelo de datos y capturas
+└── render.yaml      → Configuración del despliegue en Render
 ```
 
 ---
@@ -262,10 +245,12 @@ Proyecto-Manicura/
    | `DATABASE_URL` | Dirección de conexión a PostgreSQL |
    | `JWT_SECRET` | Clave para firmar los tokens |
    | `PORT` | Puerto del servidor (por ejemplo, 3000) |
+   | `SUPABASE_URL` | Dirección del proyecto de Supabase (para subir las fotos) |
+   | `SUPABASE_SECRET_KEY` | Clave secreta de Supabase. Solo va en el back, nunca en el front ni en GitHub |
 
-   Y otro `.env` en `client/` con `VITE_API_URL`, la dirección de la API.
+   El front **no necesita `.env`**: en local, Vite reenvía las peticiones a `/api` al back (proxy), y en producción comparten dirección.
 
-   > Con Supabase, copia la cadena de **Connect → Direct → Session pooler** (puerto 5432). La conexión directa solo funciona por IPv6.
+   > Con Supabase, copia la cadena de **Connect → Session pooler** (puerto 5432). La conexión directa solo funciona por IPv6.
 
 3. **Crea las tablas y carga los datos de ejemplo**
    ```
@@ -301,7 +286,7 @@ Hay más cuentas en `server/src/seeders/seed.js`. Todas tienen la misma contrase
 
 ## 🧪 Tests
 
-Las reglas de negocio están en funciones puras (sin base de datos ni Express), así que se prueban sin arrancar nada.
+Las reglas de negocio están en funciones puras (sin base de datos ni Express), así que se prueban sin arrancar nada. Ahora mismo pasan **61 tests en el back y 7 en el front**.
 
 ```bash
 cd server && npm test   # Jest
@@ -342,16 +327,32 @@ Todo va en **un solo servicio web de Render**, descrito en [`render.yaml`](./ren
 
 ## 🧭 Metodología de trabajo
 
-- **Scrum con Trello:** Product Backlog, Sprint Backlog, En progreso, Testing, Hecho y Mejoras futuras. Prioridades con etiquetas MoSCoW (Must, Should, Could).
+- **Kanban en [Trello](https://trello.com/b/ukKAsidG/proyecto-personal-manicura):** listas Backlog, PROGRESS, DONE y "Versión completa (después de la v1)" para lo aplazado. Cada tarjeta tiene fecha límite y su prioridad en el título: 🔴 imprescindible, 🟠 importante, 🟢 extra. Los problemas detectados y aplazados a propósito llevan la etiqueta "Mejoras a futuro".
 - **Git con ramas:**
   - `main` → versión estable y entregada
   - `develop` → rama de trabajo
-  - `feature/nombre` → una rama por funcionalidad, que se mergea a `develop`
+  - `feature/nombre` → una rama por funcionalidad, que se mergea a `develop` con un pull request
 
 ---
 
 ## 🔮 Mejoras futuras
 
+Para llegar a la entrega con un recorrido completo, la v1 se centró en: galería → diseño → solicitar cita → la manicurista acepta o rechaza. Esto queda para la versión completa:
+
+**Lo siguiente (la base de datos ya está preparada)**
+- ❤️ **Favoritos:** guardar diseños (la tabla `favorites` ya existe)
+- 👯 **Reservar un diseño con otra manicurista:** ver qué manicuristas pueden hacer un diseño (las que ofrecen su mismo tipo de servicio) y pedir cita con cualquiera de ellas. La cita ya guarda por separado el diseño y la manicurista; ahora se reserva siempre con la autora
+- 🗓️ **Horario de la manicurista** y **huecos libres reales** al reservar, teniendo en cuenta la duración del servicio y los solapamientos (la tabla `available_slots` ya existe)
+- 🧾 **CRUD de servicios** y **editar perfil** (datos, modalidad, suplemento y redes sociales) desde la app; ahora vienen del seed
+- ✅ **Gestionar citas:** marcar como completada o no asistida, y que la manicurista también pueda cancelar
+- 📷 **Foto de referencia** al pedir cita
+
+**Problemas detectados y aplazados**
+- Una cita cancelada sigue ocupando su hora por el `UNIQUE`: debería poder volver a pedirse
+- La cita no guarda la duración: si cambia la del servicio, afecta a citas ya pedidas
+- Los estilos son una lista cerrada (`ENUM`): pasarlos a tabla propia permitiría añadir nuevos sin tocar el código
+
+**Ideas para más adelante**
 - 💳 **Señal del 30 % al reservar** con pasarela de pago (Stripe), para garantizar a la manicurista un porcentaje si la clienta no acude
 - 📝 **Reclamaciones** con reembolso, revisadas por un administrador
 - ⭐ **Reseñas** con foto del resultado
