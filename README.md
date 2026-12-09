@@ -365,7 +365,5 @@ Todo va en **un solo servicio web de Render**, descrito en [`render.yaml`](./ren
 
 ## 👩‍💻 Autora
 
-**[TU NOMBRE]**
-[LinkedIn] · [GitHub]
-
-Hecho con 💅 para mi madre y para todas las manicuristas que quieren que su trabajo se vea.
+**Mariela**
+[GitHub](https://github.com/maridev-ve)
